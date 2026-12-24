@@ -2,7 +2,7 @@
 
 import type { ComponentType } from "react";
 import type { PostVideoProps } from "@/components/video/post-video";
-import { FONTS } from "./options";
+import { ensureFont, fontOf } from "./fonts";
 import type { Brand, Slide } from "./types";
 import { FPS, VIDEO_SIZES, timeline, type VideoSize } from "./video-timing";
 
@@ -10,9 +10,12 @@ import { FPS, VIDEO_SIZES, timeline, type VideoSize } from "./video-timing";
 const W = 1080;
 const H = 1350;
 
-async function loadFonts(brand: Brand) {
-  const { heading, body } = FONTS[brand.font];
-  await Promise.all([heading, body].flatMap((f) => [400, 600, 700].map((w) => document.fonts.load(`${w} 40px ${f}`, "Aa’é"))));
+/** The text is passed on, so letters outside Latin are fetched before anything is drawn. */
+async function loadFonts(brand: Brand, text: unknown) {
+  await ensureFont(brand.font);
+  const { heading, body } = fontOf(brand.font);
+  const sample = `Aa’é${brand.name}${brand.headline}${typeof text === "string" ? text : JSON.stringify(text)}`;
+  await Promise.all([heading, body].flatMap((f) => [400, 600, 700].map((w) => document.fonts.load(`${w} 40px ${f}`, sample))));
 }
 
 async function drawSlide(brand: Brand, slides: Slide[], index: number, scale: number) {
@@ -26,17 +29,17 @@ async function drawSlide(brand: Brand, slides: Slide[], index: number, scale: nu
 }
 
 export async function slidePng(brand: Brand, slides: Slide[], index: number): Promise<Blob> {
-  await loadFonts(brand);
+  await loadFonts(brand, slides);
   return (await drawSlide(brand, slides, index, 1)).blob({ format: "png" });
 }
 
 /** Small previews for the captions PDF. */
 export async function slideJpg(brand: Brand, slides: Slide[], index: number): Promise<Blob> {
-  await loadFonts(brand);
+  await loadFonts(brand, slides);
   return (await drawSlide(brand, slides, index, 0.6)).blob({ format: "jpeg", quality: 0.9 });
 }
 export async function videoFrameJpg(props: PostVideoProps): Promise<Blob> {
-  const [{ renderStillOnWeb }, { PostVideo }] = await Promise.all([import("@remotion/web-renderer"), import("@/components/video/post-video"), loadFonts(props.brand)]);
+  const [{ renderStillOnWeb }, { PostVideo }] = await Promise.all([import("@remotion/web-renderer"), import("@/components/video/post-video"), loadFonts(props.brand, [props.hook, props.script])]);
   const { frames } = timeline(props.hook, props.script);
   const still = await renderStillOnWeb({
     composition: { id: "frame", component: PostVideo as ComponentType<Record<string, unknown>>, width: W, height: H, fps: FPS, durationInFrames: frames },
@@ -49,7 +52,7 @@ export async function videoFrameJpg(props: PostVideoProps): Promise<Blob> {
 
 /** One 4:5 page per slide, the way LinkedIn takes documents. Drawn at double size so type stays sharp. */
 export async function carouselPdf(brand: Brand, slides: Slide[], title: string, onProgress: (done: number) => void): Promise<Blob> {
-  const [{ PDFDocument }] = await Promise.all([import("pdf-lib"), loadFonts(brand)]);
+  const [{ PDFDocument }] = await Promise.all([import("pdf-lib"), loadFonts(brand, slides)]);
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
   pdf.setAuthor(brand.name);
@@ -71,7 +74,7 @@ export async function canMakeVideo() {
 }
 
 export async function videoMp4(props: PostVideoProps, size: VideoSize, signal: AbortSignal, onProgress: (p: number) => void): Promise<Blob> {
-  const [{ renderMediaOnWeb, canRenderMediaOnWeb }, { PostVideo }] = await Promise.all([import("@remotion/web-renderer"), import("@/components/video/post-video"), loadFonts(props.brand)]);
+  const [{ renderMediaOnWeb, canRenderMediaOnWeb }, { PostVideo }] = await Promise.all([import("@remotion/web-renderer"), import("@/components/video/post-video"), loadFonts(props.brand, [props.hook, props.script])]);
   const { w: width, h: height } = VIDEO_SIZES[size];
   const muted = !props.music && !props.voice;
   // H.264 with AAC plays everywhere, so nothing else is offered.

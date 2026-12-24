@@ -4,12 +4,14 @@
   --color-*: initial;
   --color-white: #ffffff;
   --color-brand: #0094ff;
+  /* The one highlight: key words in headings on blue, and the main action there. Always with black text, never on white as text. */
+  --color-yellow: #fffc00;
   --color-black: #000000;
   --color-black-soft: #262626;
   --color-tint: #d9efff;
   --color-hair: #e4e8f2;
   --color-quiet: #6b7085;
-  /* On the blue stage: large type is white, small text is black, so both stay readable. */
+  /* On the blue stage all text is white, with yellow for the key words. */
   --color-stage-title: var(--stage-title);
   --color-stage-text: var(--stage-text);
   --color-done: #2f8f5b;
@@ -48,6 +50,7 @@
   input, textarea, select { font: inherit; color: inherit; }
   textarea { display: block; }
   :focus-visible { outline: 2px solid var(--color-black); outline-offset: 2px; }
+  .text-stage-title .accent-serif { color: var(--color-yellow); }
   dialog { color: inherit; max-width: none; max-height: none; }
   dialog::backdrop { background: rgb(0 0 0 / 0.5); }
   @media (pointer: coarse) {
@@ -59,6 +62,7 @@
 @utility field {
   width: 100%;
   background: var(--color-white);
+  color: var(--color-black);
   border: 1px solid var(--color-hair);
   border-radius: var(--radius-card);
   padding: 11px 16px;
@@ -92,7 +96,7 @@
   --stage-to: #0094ff;
   --stage-line: rgb(255 255 255 / 0.26);
   --stage-title: #ffffff;
-  --stage-text: #000000;
+  --stage-text: #ffffff;
   --stage-pill: #ffffff;
   --stage-pill-text: #0094ff;
 }
@@ -100,6 +104,7 @@
 @utility stage {
   position: relative;
   isolation: isolate;
+  color: var(--stage-text);
   background: linear-gradient(var(--stage-from), var(--stage-to));
   &::before {
     content: "";
@@ -133,6 +138,7 @@
 }
 @utility panel {
   background: var(--color-white);
+  color: var(--color-black);
   border: 1px solid var(--color-hair);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);

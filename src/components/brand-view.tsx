@@ -12,7 +12,7 @@ const SECTIONS: [string, string, BrandKey[]][] = [
   ["About", "you", ["role", "name", "headline", "industry"]],
   ["Audience and", "aim", ["audiences", "audienceNote", "aim", "offer"]],
   ["Your", "voice", ["tone", "words", "examples"]],
-  ["Your", "look", ["colors", "font", "headshot"]],
+  ["Your", "look", ["look", "colors", "font", "headshot"]],
 ];
 
 export function BrandView() {

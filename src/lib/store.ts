@@ -3,6 +3,7 @@
 import { get, set } from "idb-keyval";
 import { useSyncExternalStore } from "react";
 import { SAMPLES, buildSample } from "@/data/samples";
+import { ensureFont, onFontReady } from "./fonts";
 import { emptyBrand } from "./options";
 import type { Brand, Part, Plan, PlanPost, PostContent, Slide, Strategy, Workspace } from "./types";
 
@@ -26,6 +27,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let started = false;
 
 const emit = () => listeners.forEach((l) => l());
+const loadFonts = () => Object.values(state.workspaces).forEach((w) => void ensureFont(w.brand.font));
 
 async function flush() {
   if (!timer) return;
@@ -45,6 +47,7 @@ async function flush() {
 
 function commit(next: Partial<Saved>) {
   state = { ...state, ...next };
+  loadFonts();
   emit();
   // Not reset on each change, so steady typing is still saved as it happens.
   timer ??= setTimeout(flush, 120);
@@ -56,7 +59,15 @@ function start() {
   get<Saved>(KEY)
     .then((saved) => (state = { ...state, ...saved, ready: true }))
     .catch(() => (state = { ...state, ready: true, saveFailed: true }))
-    .finally(emit);
+    .finally(() => {
+      loadFonts();
+      emit();
+    });
+  // Type sizes depend on how wide a font runs, so designs are drawn again once it's here.
+  onFontReady(() => {
+    state = { ...state };
+    emit();
+  });
   window.addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
 }

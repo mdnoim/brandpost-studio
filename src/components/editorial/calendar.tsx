@@ -75,7 +75,7 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
         <span className={`mt-2.5 block font-display leading-[1.2] tracking-[-0.008em] ${wide ? "text-[20px]" : "text-[16px]"} ${faded ? "" : "font-semibold"}`}>{p.hook ? curly(p.hook) : "Add a hook"}</span>
         <span className="mt-auto flex items-end justify-between gap-3 pt-3">
           <span className="text-[13px] leading-snug text-quiet">{name}{notes && <span className="block font-medium text-black">{notes}</span>}</span>
-          {!faded && p.format !== "text" && <span aria-hidden className={`shrink-0 overflow-hidden rounded-[4px] shadow-[0_1px_4px_rgb(0_0_0/0.25)] ${wide ? "w-14" : "w-10"}`}><PostVisual brand={ws.brand} post={p} index={plan.posts.indexOf(p)} /></span>}
+          {!faded && p.format !== "text" && <span aria-hidden className={`shrink-0 overflow-hidden rounded-[4px] shadow-[0_1px_4px_rgb(0_0_0/0.25)] ${wide ? "w-14" : "w-10"}`}><PostVisual brand={ws.brand} post={p} /></span>}
         </span>
       </Link>
     );
@@ -93,14 +93,14 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
           </p>
           <div role="group" aria-label="Highlight a pillar" className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:max-w-[760px] lg:flex-wrap lg:px-0">
             {pillars.map((p) => (
-              <button key={p.id} type="button" aria-pressed={pillar === p.id} onClick={() => setPillar(pillar === p.id ? null : p.id)} className={`flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] font-medium focus-visible:outline-black ${pillar === p.id ? "border-black bg-black text-white" : "border-hair bg-white hover:border-black"}`}>
+              <button key={p.id} type="button" aria-pressed={pillar === p.id} onClick={() => setPillar(pillar === p.id ? null : p.id)} className={`flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] font-medium focus-visible:outline-black ${pillar === p.id ? "border-black bg-black text-white" : "border-hair bg-white text-black hover:border-black"}`}>
                 {p.name}<span className={pillar === p.id ? "" : "text-quiet"}>{plan.posts.filter((x) => x.pillarId === p.id).length}</span>
               </button>
             ))}
           </div>
           <div aria-hidden className="pointer-events-none absolute right-10 top-[120px] hidden h-full w-[470px] xl:block">
             {visuals.map((p, i) => (
-              <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual brand={ws.brand} post={p} index={i} /></div>
+              <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual brand={ws.brand} post={p} /></div>
             ))}
           </div>
         </div>
@@ -142,7 +142,7 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
                 <ul className="space-y-3">
                   {posts.map((p) => (
                     <li key={p.id} className="flex gap-2">
-                      <p className="w-12 shrink-0 pt-3 text-center text-[13px] leading-tight text-quiet">{WEEKDAYS[weekdayIndex(p.date)].slice(0, 3)}<span className={`mx-auto mt-1 grid h-9 w-9 place-items-center rounded-full font-display text-[19px] font-semibold ${p.date === today ? "bg-brand text-black" : "text-black"}`}>{dayNumber(p.date)}</span></p>
+                      <p className="w-12 shrink-0 pt-3 text-center text-[13px] leading-tight text-quiet">{WEEKDAYS[weekdayIndex(p.date)].slice(0, 3)}<span className={`mx-auto mt-1 grid h-9 w-9 place-items-center rounded-full font-display text-[19px] font-semibold ${p.date === today ? "bg-brand text-white" : "text-black"}`}>{dayNumber(p.date)}</span></p>
                       {card(p, true)}
                     </li>
                   ))}
@@ -166,6 +166,6 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
 
 function DateMark({ iso, today, start, short, quiet }: { iso: string; today: string; start: string; short: boolean; quiet: boolean }) {
   const text = `${dayNumber(iso)}${!short && (iso === start || dayNumber(iso) === "1") ? ` ${monthShort(iso)}` : ""}`;
-  if (iso === today) return <span className="-ml-2 inline-flex h-7 items-center rounded-full bg-brand px-3 text-[14px] font-semibold tabular-nums text-black">{text}<span className="sr-only"> today</span></span>;
+  if (iso === today) return <span className="-ml-2 inline-flex h-7 items-center rounded-full bg-brand px-3 text-[14px] font-semibold tabular-nums text-white">{text}<span className="sr-only"> today</span></span>;
   return <span className={`text-[14px] tabular-nums ${quiet ? "text-quiet" : "font-semibold"}`}>{text}</span>;
 }

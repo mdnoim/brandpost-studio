@@ -41,7 +41,7 @@ function FirstPillars({ ws }: { ws: Workspace }) {
       <h1 className={heroTitle}><span className="text-[0.72em]">What do you want to be</span><br /><span className="accent-serif !text-[1.4em]">known for?</span></h1>
       <p className="mt-7 max-w-[50ch] text-[17px]">Start with four pillars. Every post in your plan will belong to one of them, and you can rewrite any of them next.</p>
       <div className="mt-9 flex flex-wrap gap-3">
-        <Button variant="dark" onClick={suggest} disabled={busy}>{busy ? "Reading your brand setup" : "Suggest four for me"}</Button>
+        <Button variant="yellow" onClick={suggest} disabled={busy}>{busy ? "Reading your brand setup" : "Suggest four for me"}</Button>
         <Button variant="secondary" disabled={busy} onClick={() => begin(STARTER_PILLARS[role].slice(0, 4), STARTER_PILLARS[role].slice(4), "")}>
           Use common ones{role === "other" ? "" : ` for a ${ROLE_LABEL[role].toLowerCase()}`}
         </Button>
@@ -173,7 +173,7 @@ function Editor({ ws, strategy: s }: { ws: Workspace; strategy: NonNullable<Work
                         const on = s.rhythm[i] === f;
                         return (
                           <td key={f ?? "none"} className="p-1.5">
-                            <label className={`flex h-12 items-center justify-center rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-black ${on ? (f ? "bg-brand" : "bg-hair") : "hover:bg-tint"}`}>
+                            <label className={`flex h-12 items-center justify-center rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-black ${on ? (f ? "bg-brand text-white" : "bg-hair") : "hover:bg-tint"}`}>
                               <input type="radio" name={`day-${i}`} aria-label={`${d}: ${f ? FORMAT_LABEL[f] : "No post"}`} checked={on} onChange={() => change({ rhythm: s.rhythm.map((x, j) => (j === i ? f : x)) })} className="sr-only" />
                               {f && on ? <FormatMark format={f} /> : <span aria-hidden className={on ? "h-0.5 w-4 bg-black" : "size-1.5 rounded-full border border-quiet"} />}
                             </label>
@@ -195,7 +195,7 @@ function Editor({ ws, strategy: s }: { ws: Workspace; strategy: NonNullable<Work
           </div>
           <div className="flex flex-wrap gap-3">
             <Button variant="secondary" disabled={blocked} onClick={withoutAi}>{ws.plan ? "Update dates, keep hooks" : "Set up without hooks"}</Button>
-            <Button variant="dark" disabled={blocked} onClick={() => (ws.plan ? setAsking(true) : write())}>{plan.busy ? "Writing your plan" : ws.plan ? "Write a new plan" : "Write my plan"}</Button>
+            <Button variant="yellow" disabled={blocked} onClick={() => (ws.plan ? setAsking(true) : write())}>{plan.busy ? "Writing your plan" : ws.plan ? "Write a new plan" : "Write my plan"}</Button>
           </div>
           <p role="status" className="w-full empty:hidden">{plan.busy ? `Writing ${open.length} hooks. This can take a couple of minutes, so keep this page open.` : ""}</p>
           {plan.error && <div className="w-full"><AiNotice error={plan.error} /></div>}

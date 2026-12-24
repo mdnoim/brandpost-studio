@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { AiErrorBody } from "@/lib/api-types";
 import { textOn } from "@/lib/color";
-import { FONTS } from "@/lib/options";
+import { fontOf } from "@/lib/fonts";
 import type { Brand, Format } from "@/lib/types";
 import { buttonClass, type Variant } from "./button-class";
 
@@ -54,7 +54,7 @@ export function Portrait({ brand, on, className = "size-10" }: { /** The color i
   const fill = on === brand.colors.accent ? brand.colors.main : brand.colors.accent;
   // Plain boxes and text, so exported images and videos draw it with the right font.
   return (
-    <div aria-hidden className={`@container grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`} style={{ background: fill, color: textOn(fill), fontFamily: FONTS[brand.font].heading }}>
+    <div aria-hidden className={`@container grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`} style={{ background: fill, color: textOn(fill), fontFamily: fontOf(brand.font).heading }}>
       <span className="aspect-square w-full text-center text-[42cqw] font-bold leading-[100cqw]">{initials(brand.name)}</span>
     </div>
   );

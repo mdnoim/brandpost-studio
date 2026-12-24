@@ -3,8 +3,10 @@
 import { useRef, useState } from "react";
 import { contrast, isHex } from "@/lib/color";
 import { prepareHeadshot } from "@/lib/image";
-import { AIM_LABEL, AUDIENCE_LABEL, FONTS, PALETTES, ROLE_LABEL, TONE_LABEL } from "@/lib/options";
-import { AIMS, AUDIENCES, FONT_IDS, ROLES, TONES, type Brand, type BrandColors } from "@/lib/types";
+import { AIM_LABEL, AUDIENCE_LABEL, PALETTES, ROLE_LABEL, TONE_LABEL } from "@/lib/options";
+import { AIMS, AUDIENCES, ROLES, TONES, type Brand, type BrandColors } from "@/lib/types";
+import { FontPicker } from "./font-picker";
+import { Inspiration } from "./inspiration";
 import { Button, Portrait } from "./ui";
 
 export type BrandKey = keyof Brand;
@@ -22,8 +24,10 @@ export const FIELD: Record<BrandKey, { label: string; hint?: string }> = {
   tone: { label: "Tone", hint: "Pick the line you could have written." },
   words: { label: "Three words that describe you", hint: "The words a colleague would use." },
   examples: { label: "Posts you like (optional)", hint: "Paste up to three, yours or someone else’s. They guide the style and are never copied." },
+  look: { label: "Design style", hint: "Bring a design you like, or start with one of ours. You can change it any time." },
+  reference: { label: "Reference" },
   colors: { label: "Brand colors", hint: "Used on every post, carousel and video design." },
-  font: { label: "Heading font", hint: "The one your designs will speak in." },
+  font: { label: "Heading font", hint: "The one your designs will speak in. Search every font on Google Fonts." },
   headshot: { label: "Headshot (optional)", hint: "Without one, your designs use your initials. The photo stays in this browser." },
 };
 
@@ -49,6 +53,8 @@ interface Props {
   /** Large controls, for the one-question-per-screen setup. */
   big?: boolean;
   onChange: (c: Partial<Brand>) => void;
+  /** Called when someone picks a single answer directly, not while they move through the options with arrow keys. */
+  onCommit?: () => void;
 }
 
 const PLACEHOLDER = {
@@ -58,10 +64,11 @@ const PLACEHOLDER = {
   audienceNote: "Owners who still handle bookings themselves",
 };
 const focusRing = "has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-black";
-const chosen = (on: boolean) => (on ? "border-black bg-black text-white" : "border-hair bg-white hover:border-black");
+/** On the blue setup pages the picked answer is yellow. On white pages it is black. */
+export const chosen = (on: boolean, big = false) => (on ? (big ? "border-yellow bg-yellow text-black" : "border-black bg-black text-white") : "border-hair bg-white text-black hover:border-black");
 
 /** One brand setting. The setup and the Brand page share these, so they can never drift apart. */
-export function BrandField({ field, brand: b, error, big = false, onChange }: Props) {
+export function BrandField({ field, brand: b, error, big = false, onChange, onCommit }: Props) {
   const describedBy = [FIELD[field].hint && `${field}-hint`, error && `${field}-error`].filter(Boolean).join(" ") || undefined;
   const a11y = { "aria-label": FIELD[field].label, "aria-invalid": error ? (true as const) : undefined, "aria-describedby": describedBy };
   const size = big ? "field-big" : "";
@@ -77,7 +84,7 @@ export function BrandField({ field, brand: b, error, big = false, onChange }: Pr
     case "offer":
       return <textarea id={field} {...a11y} className={`field field-sizing-content resize-none ${size}`} rows={3} maxLength={600} value={b.offer} placeholder="A six-week pricing review for hotels with under 40 rooms" onChange={(e) => onChange({ offer: e.target.value })} />;
     case "role":
-      return <Pills a11y={a11y} big={big} name={field} options={ROLES.map((r) => [r, ROLE_LABEL[r]])} value={b.role ? [b.role] : []} onPick={(role) => onChange({ role })} />;
+      return <Pills a11y={a11y} big={big} name={field} options={ROLES.map((r) => [r, ROLE_LABEL[r]])} value={b.role ? [b.role] : []} onPick={(role) => onChange({ role })} onCommit={onCommit} />;
     case "aim":
       return <Pills a11y={a11y} big={big} name={field} options={AIMS.map((x) => [x, AIM_LABEL[x]])} value={b.aim ? [b.aim] : []} onPick={(aim) => onChange({ aim })} />;
     case "audiences":
@@ -86,7 +93,7 @@ export function BrandField({ field, brand: b, error, big = false, onChange }: Pr
       return (
         <div role="radiogroup" {...a11y} className="grid gap-2">
           {TONES.map((t) => (
-            <label key={t} className={`flex items-baseline gap-x-5 rounded-card border px-5 py-3.5 max-sm:flex-col ${focusRing} ${chosen(b.tone === t)}`}>
+            <label key={t} className={`flex items-baseline gap-x-5 rounded-card border px-5 py-3.5 max-sm:flex-col ${focusRing} ${chosen(b.tone === t, big)}`}>
               <input type="radio" name="tone" className="sr-only" checked={b.tone === t} onChange={() => onChange({ tone: t })} />
               <span className={`w-[100px] shrink-0 font-display font-semibold tracking-[-0.012em] ${big ? "text-[21px]" : "text-[17px]"}`}>{TONE_LABEL[t].name}</span>
               <span>{TONE_LABEL[t].example}</span>
@@ -111,31 +118,25 @@ export function BrandField({ field, brand: b, error, big = false, onChange }: Pr
         </div>
       );
     case "colors":
-      return <Colors a11y={a11y} b={b} onChange={onChange} />;
+      return <Colors a11y={a11y} b={b} big={big} onChange={onChange} />;
     case "font":
-      return (
-        <div role="radiogroup" {...a11y} className="grid gap-2">
-          {FONT_IDS.map((f) => (
-            <label key={f} className={`flex items-center justify-between gap-4 rounded-card border px-5 ${big ? "py-3.5" : "py-3"} ${focusRing} ${chosen(b.font === f)}`}>
-              <input type="radio" name="font" className="sr-only" checked={b.font === f} onChange={() => onChange({ font: f })} />
-              <span className={`font-bold leading-tight ${big ? "text-[28px]" : "text-[22px]"}`} style={{ fontFamily: FONTS[f].heading }}>{FONTS[f].name}</span>
-              <span className="text-right text-sm">{FONTS[f].note}</span>
-            </label>
-          ))}
-        </div>
-      );
+      return <FontPicker a11y={a11y} value={b.font} big={big} onPick={(font) => onChange({ font })} />;
+    case "look":
+      return <Inspiration a11y={a11y} brand={b} big={big} onChange={onChange} />;
+    case "reference":
+      return null;
     case "headshot":
       return <Headshot b={b} big={big} onChange={onChange} />;
   }
 }
 
-type A11y = { "aria-label": string; "aria-describedby"?: string; "aria-invalid"?: true };
+export type A11y = { "aria-label": string; "aria-describedby"?: string; "aria-invalid"?: true };
 
-function Pills<T extends string>({ a11y, name, options, value, big, multiple = false, onPick }: { a11y: A11y; name: string; options: [T, string][]; value: T[]; big: boolean; multiple?: boolean; onPick: (v: T) => void }) {
+function Pills<T extends string>({ a11y, name, options, value, big, multiple = false, onPick, onCommit }: { a11y: A11y; name: string; options: [T, string][]; value: T[]; big: boolean; multiple?: boolean; onPick: (v: T) => void; onCommit?: () => void }) {
   return (
     <div role={multiple ? "group" : "radiogroup"} {...a11y} aria-invalid={multiple ? undefined : a11y["aria-invalid"]} className={`flex flex-wrap ${big ? "gap-2.5 sm:gap-3" : "gap-2"}`}>
       {options.map(([v, label]) => (
-        <label key={v} className={`flex items-center rounded-full border font-medium transition-colors ${big ? "h-14 px-6 font-display text-[21px] tracking-[-0.012em] sm:h-[68px] sm:px-8 sm:text-[27px]" : "h-11 px-5"} ${focusRing} ${chosen(value.includes(v))}`}>
+        <label key={v} onClick={(e) => { if (onCommit && !(e.target instanceof HTMLInputElement)) onCommit(); }} className={`flex items-center rounded-full border font-medium transition-colors ${big ? "h-14 px-6 font-display text-[21px] tracking-[-0.012em] sm:h-[68px] sm:px-8 sm:text-[27px]" : "h-11 px-5"} ${focusRing} ${chosen(value.includes(v), big)}`}>
           <input type={multiple ? "checkbox" : "radio"} name={name} checked={value.includes(v)} onChange={() => onPick(v)} className="sr-only" />
           {label}
         </label>
@@ -150,7 +151,7 @@ const COLOR_ROLES: [keyof BrandColors, string, string][] = [
   ["background", "Light", "Quiet slides and pages"],
 ];
 
-function Colors({ a11y, b, onChange }: { a11y: A11y; b: Brand; onChange: Props["onChange"] }) {
+function Colors({ a11y, b, big, onChange }: { a11y: A11y; b: Brand; big: boolean; onChange: Props["onChange"] }) {
   const set = (k: keyof BrandColors, v: string) => onChange({ colors: { ...b.colors, [k]: v } });
   const valid = Object.values(b.colors).every(isHex);
   const close = valid && contrast(b.colors.main, b.colors.background) < 3 && contrast(b.colors.accent, b.colors.background) < 3;
@@ -160,7 +161,7 @@ function Colors({ a11y, b, onChange }: { a11y: A11y; b: Brand; onChange: Props["
         {PALETTES.map((p) => {
           const on = COLOR_ROLES.every(([k]) => p.colors[k].toLowerCase() === b.colors[k].toLowerCase());
           return (
-            <button key={p.name} type="button" aria-pressed={on} onClick={() => onChange({ colors: { ...p.colors } })} className={`rounded-card border p-1.5 pb-2 text-center ${chosen(on)}`}>
+            <button key={p.name} type="button" aria-pressed={on} onClick={() => onChange({ colors: { ...p.colors } })} className={`rounded-card border p-1.5 pb-2 text-center ${chosen(on, big)}`}>
               <span className="flex h-14 overflow-hidden rounded-[9px] ring-1 ring-black/10">
                 <span className="flex-3" style={{ background: p.colors.main }} />
                 <span className="flex-1" style={{ background: p.colors.accent }} />
@@ -171,7 +172,7 @@ function Colors({ a11y, b, onChange }: { a11y: A11y; b: Brand; onChange: Props["
           );
         })}
       </div>
-      <div className="mt-3 divide-y divide-hair rounded-panel border border-hair bg-white px-4 sm:px-5">
+      <div className="mt-3 divide-y divide-hair rounded-panel border border-hair bg-white px-4 text-black sm:px-5">
         {COLOR_ROLES.map(([k, label, note]) => (
           <div key={k} className="flex items-center gap-4 py-3">
             <input type="color" aria-label={`${label} color picker`} value={isHex(b.colors[k]) ? b.colors[k] : "#000000"} onChange={(e) => set(k, e.target.value.toUpperCase())} className="swatch size-11 shrink-0" />
@@ -199,7 +200,7 @@ function Headshot({ b, big, onChange }: { b: Brand; big: boolean; onChange: Prop
   }
   return (
     <div>
-      <div className={`flex flex-wrap items-center gap-4 ${big ? "rounded-panel bg-white p-5 sm:gap-6 sm:p-6" : ""}`}>
+      <div className={`flex flex-wrap items-center gap-4 ${big ? "rounded-panel bg-white p-5 text-black sm:gap-6 sm:p-6" : ""}`}>
         <Portrait brand={safeBrand(b)} className={big ? "size-28 sm:size-36" : "size-20"} />
         <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Headshot file" data-testid="headshot" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
         <Button variant={big ? "dark" : "secondary"} onClick={() => file.current?.click()}>{b.headshot ? "Change photo" : "Upload photo"}</Button>

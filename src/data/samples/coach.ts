@@ -1,3 +1,4 @@
+import { lookNamed } from "@/lib/looks";
 import type { SampleProfile } from "./build";
 import { coachContent } from "./content/coach";
 
@@ -18,6 +19,7 @@ export const coach: SampleProfile = {
     colors: { main: "#9E3B26", accent: "#F0B94A", background: "#F7F4F1" },
     font: "bitter",
     headshot: "/headshots/renata.jpg",
+    look: lookNamed("centre"),
     examples: [
       "You don’t have a time problem.\n\nYou have a 'nobody else is allowed to decide' problem.\n\nI say that kindly. I had it too.",
       "",

@@ -1,13 +1,17 @@
+/** Opens a photo or picture the user picked, or says plainly why it can't. */
+export async function openImage(file: Blob): Promise<ImageBitmap> {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
+  if (file.size > 15_000_000) throw new Error("That image is over 15 MB. Try a smaller one.");
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error("That image couldn’t be opened. Try another file.");
+  }
+}
+
 /** Crops an uploaded photo to a centred square and shrinks it, all inside the browser. */
 export async function prepareHeadshot(file: File): Promise<string> {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP photo.");
-  if (file.size > 15_000_000) throw new Error("That photo is over 15 MB. Try a smaller one.");
-  let bmp: ImageBitmap;
-  try {
-    bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw new Error("That photo couldn’t be opened. Try another file.");
-  }
+  const bmp = await openImage(file);
   const side = Math.min(bmp.width, bmp.height);
   const out = Math.min(900, side);
   const canvas = document.createElement("canvas");

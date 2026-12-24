@@ -35,6 +35,12 @@ The three portraits in `public/headshots/` are AI-generated pictures of people w
 
 Every portrait is drawn by `Portrait` in `src/components/ui.tsx`. To change one, replace the file, or point `headshot` in `src/data/samples/` at another. Set it to `null` for initials. Visitors who have already opened that sample see the change after "Reset sample".
 
+## Fonts and styles
+
+All 1,971 families on Google Fonts can be used for headings. The list is `src/data/google-fonts.json`, and `src/lib/fonts.ts` loads a family from `fonts.googleapis.com` when someone picks it. Five fonts are bundled and work offline.
+
+A design style (`src/lib/looks.ts`) sets where words sit and one small detail. People can pick a built-in one, or bring a pin or image. `src/lib/reference.ts` reads the image's colors and placement in the browser. `src/app/api/pin/route.ts` fetches the picture of a public pin, and only ever from Pinterest.
+
 ## Where things are
 
 - `src/data/samples` sample profiles and their hand-written plans

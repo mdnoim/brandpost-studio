@@ -32,7 +32,7 @@ const hasScript = (p: PlanPost) => Boolean(p.content?.script?.points.every((x) =
 
 /** Changes when the post or the look changes, so "Exported" never describes an old version. */
 export function fingerprint(brand: Brand, p: PlanPost) {
-  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
+  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.look, brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return `${h.toString(36)}-${text.length}`;
@@ -73,7 +73,6 @@ export interface ZipResult {
 /** One folder per post: the files to upload, and the words to paste. */
 export async function designsZip(ws: Workspace, posts: PlanPost[], videos: boolean, signal: AbortSignal, onStep: (text: string, share: number) => void): Promise<ZipResult> {
   const { brand } = ws;
-  const all = ws.plan?.posts ?? [];
   const todo = posts.filter((p) => hasDesign(p, videos));
   // Checked first, so nobody waits for the drawings and then finds out.
   if (todo.some((p) => p.format === "video") && !(await canMakeVideo())) throw new CannotMakeVideo();
@@ -93,7 +92,7 @@ export async function designsZip(ws: Workspace, posts: PlanPost[], videos: boole
     const dir = `${p.date}-${p.format}/`;
     const c = contentOf(p);
     files[`${dir}post.txt`] = strToU8([longDate(p.date), fullPost(p), c.firstComment.trim() && `FIRST COMMENT${NL}${c.firstComment.trim()}`].filter(Boolean).join("\n\n").replace(/\r?\n/g, NL));
-    if (p.format === "image") files[`${dir}design.png`] = await bytes(await slidePng(brand, [designOf(p, all.indexOf(p))], 0));
+    if (p.format === "image") files[`${dir}design.png`] = await bytes(await slidePng(brand, [designOf(p)], 0));
     if (p.format === "carousel") {
       const slides = slidesOf(p);
       files[`${dir}carousel.pdf`] = await bytes(await carouselPdf(brand, slides, p.hook, (d) => step((d / slides.length) * 0.6)));

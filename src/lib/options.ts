@@ -1,4 +1,4 @@
-import type { Aim, Audience, Brand, BrandColors, FontId, Format, PillarIdea, Rhythm, Role, Tone } from "./types";
+import type { Aim, Audience, Brand, BrandColors, FONT_IDS, Format, PillarIdea, Rhythm, Role, Tone } from "./types";
 
 export const ROLE_LABEL: Record<Role, string> = {
   coach: "Coach",
@@ -35,7 +35,8 @@ export const FORMAT_LABEL: Record<Format, string> = {
   video: "Video",
 };
 
-export const FONTS: Record<FontId, { name: string; note: string; heading: string; body: string }> = {
+/** Fonts bundled with the app. Read any font through fontOf in lib/fonts, which also knows Google Fonts. */
+export const FONTS: Record<(typeof FONT_IDS)[number], { name: string; note: string; heading: string; body: string }> = {
   source: { name: "Source Sans", note: "Plain and clear", heading: "'Source Sans 3 Variable'", body: "'Source Sans 3 Variable'" },
   archivo: { name: "Archivo", note: "Wide and sturdy", heading: "'Archivo Variable'", body: "'Inter Variable'" },
   newsreader: { name: "Newsreader", note: "Editorial serif", heading: "'Newsreader Variable'", body: "'Inter Variable'" },
@@ -118,7 +119,8 @@ export function emptyBrand(): Brand {
     offer: "",
     tone: null,
     words: ["", "", ""],
-    colors: { ...PALETTES[4].colors },
+    // The colors of the first built-in look, so its picture and the preview agree.
+    colors: { main: "#1F3A5F", accent: "#F4B8A0", background: "#F5F3EF" },
     font: "source",
     headshot: null,
     examples: ["", "", ""],

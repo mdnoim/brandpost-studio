@@ -1,3 +1,4 @@
+import { lookNamed } from "@/lib/looks";
 import type { SampleProfile } from "./build";
 import { consultantContent } from "./content/consultant";
 
@@ -18,6 +19,7 @@ export const consultant: SampleProfile = {
     colors: { main: "#F5C62C", accent: "#1C1C1C", background: "#FFFFFF" },
     font: "franklin",
     headshot: "/headshots/claire.jpg",
+    look: lookNamed("swiss"),
     examples: ["'Trusted partner since 1974.'\n\nLovely. What do you make?", "", ""],
   },
   strategy: {

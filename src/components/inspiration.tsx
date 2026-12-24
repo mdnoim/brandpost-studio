@@ -1,0 +1,131 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { isHex } from "@/lib/color";
+import { LOOKS, lookNamed, lookOf, stockColors } from "@/lib/looks";
+import { DESIGN_TYPES, pinImage, pinLink, pinterestSearch } from "@/lib/pin";
+import { readReference } from "@/lib/reference";
+import type { Brand } from "@/lib/types";
+import { chosen, type A11y } from "./brand-form";
+import { buttonClass } from "./button-class";
+import { SlideDesign } from "./slide-design";
+import { Button } from "./ui";
+
+const SAMPLE = { layout: "quote", title: "Say the useful thing first", body: "" } as const;
+
+/** Where the look of every design comes from: a pin, the user's own image, or a built-in style. */
+export function Inspiration({ a11y, brand, big, onChange }: { a11y: A11y; brand: Brand; big: boolean; onChange: (c: Partial<Brand>) => void }) {
+  const [type, setType] = useState<string>(DESIGN_TYPES[0]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [over, setOver] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const look = lookOf(brand);
+  const { reference } = brand;
+  const fresh = !reference && stockColors(brand);
+  // Half-typed color codes can't be drawn.
+  const drawable = Object.values(brand.colors).every(isHex) ? brand : { ...brand, colors: LOOKS[0].colors };
+
+  const apply = useCallback(async (image: Blob, link: string | null) => {
+    setBusy(true);
+    setNote("");
+    try {
+      const r = await readReference(image, brand, link);
+      onChange({ reference: r, look: r.look, colors: r.colors });
+      setText("");
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "That image couldn’t be opened.");
+    }
+    setBusy(false);
+  }, [brand, onChange]);
+
+  async function takePin() {
+    const link = pinLink(text);
+    if (!link) return setNote("That isn’t a link to one pin. Open the pin on Pinterest, then copy its link.");
+    setBusy(true);
+    setNote("");
+    const image = await pinImage(link);
+    if (image) return apply(image, link);
+    setBusy(false);
+    setNote("This page can’t open that pin by itself. On Pinterest, right-click or hold the picture, copy or save it, then paste or upload it here.");
+  }
+
+  // Lets people copy a picture on Pinterest and paste it anywhere on this page.
+  const latest = useRef({ apply, text });
+  useEffect(() => { latest.current = { apply, text }; });
+  useEffect(() => {
+    const paste = (e: ClipboardEvent) => {
+      const image = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+      if (!image) return;
+      e.preventDefault();
+      void latest.current.apply(image, pinLink(latest.current.text));
+    };
+    window.addEventListener("paste", paste);
+    return () => window.removeEventListener("paste", paste);
+  }, []);
+
+  const removeReference = () => reference && onChange({ reference: null, look: reference.own.look, colors: reference.own.colors });
+
+  return (
+    <div role="group" {...a11y} aria-invalid={undefined} className={big ? "rounded-panel bg-white p-4 text-black sm:p-5" : ""}>
+      <div role="group" aria-label="Kind of design" className="flex flex-wrap gap-1.5">
+        {DESIGN_TYPES.map((t) => <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={`h-9 rounded-full border px-3.5 text-sm font-medium ${chosen(type === t, big)}`}>{t}</button>)}
+      </div>
+      <a href={pinterestSearch(brand.industry, type)} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "mt-3 w-full sm:w-auto")}>
+        Find inspiration on Pinterest
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17 17 7M8.500 7H17v8.500" /></svg>
+        <span className="sr-only">, opens in a new tab</span>
+      </a>
+
+      <div
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) void apply(f, null); }}
+        className={`mt-3 rounded-card border border-dashed p-3 sm:p-4 ${over ? "border-black bg-tint" : "border-quiet"}`}
+      >
+        {reference ? (
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from the user’s own browser */}
+            <img src={reference.image} alt="Your inspiration" className="h-[120px] w-[96px] shrink-0 rounded-[8px] object-cover" />
+            <div aria-hidden className="w-[96px] shrink-0 overflow-hidden rounded-[8px] border border-hair"><SlideDesign brand={drawable} slides={[SAMPLE]} /></div>
+            <div className="min-w-[200px] flex-1 text-sm">
+              <p className="font-semibold">{look.id === "reference" ? "Your designs follow this image" : "Your designs use its colors"}</p>
+              <p className="mt-0.5 text-quiet">We took its colors and where things sit, not its content.</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium">
+                {look.id !== "reference" && <button type="button" onClick={() => onChange({ look: reference.look })} className="underline underline-offset-4">Use its layout</button>}
+                <button type="button" onClick={() => file.current?.click()} className="underline underline-offset-4">Change</button>
+                <button type="button" onClick={removeReference} className="underline underline-offset-4">Remove</button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <label htmlFor="pin" className="block text-sm font-semibold">Found one? Paste its link or the picture itself</label>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <input id="pin" value={text} inputMode="url" autoComplete="off" placeholder="pinterest.com/pin/…" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void takePin(); } }} className="field !w-auto min-w-[180px] flex-1" />
+              <Button variant="secondary" disabled={busy || !text.trim()} onClick={takePin}>{busy ? "Reading…" : "Use pin"}</Button>
+              <Button variant="secondary" disabled={busy} onClick={() => file.current?.click()}>Upload image</Button>
+            </div>
+          </>
+        )}
+        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Inspiration image" data-testid="inspiration" onChange={(e) => { const f = e.target.files?.[0]; if (f) void apply(f, pinLink(text)); e.target.value = ""; }} />
+        {note && <p role="alert" className="mt-3 text-sm font-medium">{note}</p>}
+      </div>
+
+      <p className="mt-5 font-semibold">Or start with one of these</p>
+      <div role="radiogroup" aria-label="Built-in styles" className="mt-2 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+        {LOOKS.map((l) => (
+          <label key={l.id} className="group block">
+            <input type="radio" name="look" value={l.id} checked={look.id === l.id} onChange={() => onChange({ look: lookNamed(l.id), ...(fresh && { colors: { ...l.colors } }) })} className="peer sr-only" />
+            <span aria-hidden className="block overflow-hidden rounded-[10px] border border-hair ring-offset-2 peer-checked:ring-3 peer-checked:ring-brand group-hover:border-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4">
+              <SlideDesign brand={{ ...drawable, look: lookNamed(l.id), ...(fresh && { colors: l.colors }) }} slides={[SAMPLE]} />
+            </span>
+            <span className="mt-2 block text-sm font-semibold leading-tight">{l.name}</span>
+            <span className="block text-[13px] leading-tight text-quiet">{l.note}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}

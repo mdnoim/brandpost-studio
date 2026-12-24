@@ -49,7 +49,7 @@ export function DayDetail({ id }: { id: string }) {
   const go = (n: number, label: string) => (
     <button type="button" aria-label={label} disabled={!plan.posts[n]} onClick={() => router.push(`/calendar/${plan.posts[n].id}`)} className="grid size-11 place-items-center rounded-full border border-hair bg-white hover:border-black focus-visible:outline-black disabled:opacity-40"><Arrow back={n < i} className="size-5" /></button>
   );
-  const visual = <PostVisual brand={ws.brand} post={post} index={i} />;
+  const visual = <PostVisual brand={ws.brand} post={post} />;
 
   return (
     <div className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-x-14 px-5 pt-[84px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:px-10 lg:pt-[104px] xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
@@ -75,7 +75,7 @@ export function DayDetail({ id }: { id: string }) {
               visual={post.format === "carousel" ? <SwipeSlides brand={ws.brand} post={post} /> : visual}
             />
           </div>
-          {post.format !== "text" && <Link href={`/calendar/${post.id}/edit`} className={buttonClass("dark", "mt-6")}>{EDITOR[post.format]}<Arrow className="size-5" /></Link>}
+          {post.format !== "text" && <Link href={`/calendar/${post.id}/edit`} className={buttonClass("yellow", "mt-6")}>{EDITOR[post.format]}<Arrow className="size-5" /></Link>}
           <span className="lg:mb-auto" />
         </div>
       </aside>

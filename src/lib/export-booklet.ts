@@ -49,6 +49,7 @@ export async function captionsPdf(ws: Workspace, posts: PlanPost[], title: [stri
   const quiet = rgb(0.42, 0.44, 0.522);
   const hair = rgb(0.894, 0.91, 0.949);
   const blue = rgb(0, 0.58, 1);
+  const yellow = rgb(1, 0.988, 0);
 
   const ctx = document.createElement("canvas").getContext("2d")!;
   const sized = (f: Face, size: number) => f.css.replace("1px", `${size}px`);
@@ -107,20 +108,19 @@ export async function captionsPdf(ws: Workspace, posts: PlanPost[], title: [stri
   for (let x = 0; x <= W; x += W / 10) cover.drawLine({ start: { x, y: 0 }, end: { x, y: H }, thickness: 0.5, color: white, opacity: 0.26 });
   for (let y = H; y >= 0; y -= W / 10) cover.drawLine({ start: { x: 0, y }, end: { x: W, y }, thickness: 0.5, color: white, opacity: 0.26 });
   await write(cover, display, title[0], M, H - 178, 78, white);
-  await write(cover, serif, title[1], M - 2, H - 268, 112, white);
+  await write(cover, serif, title[1], M - 2, H - 268, 112, yellow);
   let y = H - 330;
   for (const l of wrap(bold, ws.brand.name, 20, W - 2 * M)) {
-    await write(cover, bold, l, M, y, 20);
+    await write(cover, bold, l, M, y, 20, white);
     y -= 27;
   }
   for (const l of wrap(body, ws.brand.headline, 13, 340)) {
-    await write(cover, body, l, M, y, 13);
+    await write(cover, body, l, M, y, 13, white);
     y -= 19;
   }
-  if (posts.length) await write(cover, bold, `${dayMonth(posts[0].date)} to ${dayMonth(posts[posts.length - 1].date)}. ${posts.length} ${posts.length === 1 ? "post" : "posts"}.`, M, y - 12, 13);
-  await write(cover, body, "Brandpost Studio. Concept project, not made by or linked to LinkedIn.", M, 40, 9);
+  if (posts.length) await write(cover, bold, `${dayMonth(posts[0].date)} to ${dayMonth(posts[posts.length - 1].date)}. ${posts.length} ${posts.length === 1 ? "post" : "posts"}.`, M, y - 12, 13, white);
+  await write(cover, body, "Brandpost Studio. Concept project, not made by or linked to LinkedIn.", M, 40, 9, white);
 
-  const all = ws.plan?.posts ?? [];
   for (const [n, p] of posts.entries()) {
     const c = contentOf(p);
     let page = pdf.addPage([W, H]);
@@ -138,7 +138,7 @@ export async function captionsPdf(ws: Workspace, posts: PlanPost[], title: [stri
     // Side column: the design, then the hooks that weren't picked.
     let sy = H - 54;
     const art =
-      p.format === "image" ? await slideJpg(ws.brand, [designOf(p, all.indexOf(p))], 0) :
+      p.format === "image" ? await slideJpg(ws.brand, [designOf(p)], 0) :
       p.format === "carousel" && c.slides ? await slideJpg(ws.brand, slidesOf(p), 0) :
       p.format === "video" && c.script ? await videoFrameJpg({ brand: ws.brand, hook: p.hook, script: scriptOf(p), music: false, voice: null }) : null;
     if (art) {

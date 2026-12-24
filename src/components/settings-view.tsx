@@ -22,7 +22,7 @@ export function SettingsView() {
       "AI requests",
       !ai ? "Checking what’s left today." : !ai.aiOn ? "AI writing isn’t switched on for this copy of the demo. Everything else works." : `${ai.left} of ${ai.limit} left today. Writing pillars or a full plan uses one request.`,
     ],
-    ["Your data", "Your brand, photo and plan are saved in this browser only. When you ask the AI to write, your brand words go to Anthropic’s Claude. Your photo and voice recordings are never sent. Downloading a video tells Remotion, the video tool, that one was made on this site, and nothing about the post."],
+    ["Your data", "Your brand, photo and plan are saved in this browser only. When you ask the AI to write, your brand words go to Anthropic’s Claude. Your photo, inspiration image and voice recordings are never sent. Fonts you pick come from Google Fonts. Downloading a video tells Remotion, the video tool, that one was made on this site, and nothing about the post."],
     [
       ws.sample ? "Reset sample" : "Start over",
       ws.sample ? "Put this sample back to how it was, with dates starting next Monday." : "Clear your brand, strategy and plan from this browser.",

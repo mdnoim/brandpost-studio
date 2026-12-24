@@ -20,12 +20,14 @@ export function Frame({ children }: { children: React.ReactNode }) {
   const { saveFailed } = useStudio();
   const ws = useWorkspace();
   const on = (href: string) => path === href || path.startsWith(`${href}/`);
+  // The pages of a single post start on white, every other page on blue.
+  const onWhite = ws?.plan?.posts.some((p) => path.startsWith(`/calendar/${p.id}`)) ?? false;
   return (
     <div className="min-h-dvh bg-white pb-[84px] text-black lg:pb-0">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
       <header className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-[1440px] items-center justify-between px-5 pt-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10 lg:pt-7">
-        <Logo />
-        <nav aria-label="Main" className="hidden rounded-full border border-hair bg-white p-1 lg:flex">
+        <Logo className={onWhite ? "" : "text-white"} />
+        <nav aria-label="Main" className="hidden rounded-full border border-hair bg-white p-1 text-black lg:flex">
           {NAV.map(([href, label]) => (
             <Link key={href} href={href} aria-current={on(href) ? "page" : undefined} className={`flex h-10 items-center rounded-full px-5 text-[15px] font-medium focus-visible:outline-black ${on(href) ? "bg-black text-white" : "hover:bg-tint"}`}>{label}</Link>
           ))}
@@ -44,7 +46,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-hair bg-white px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden">
         {NAV.map(([href, label, d]) => (
           <Link key={href} href={href} aria-current={on(href) ? "page" : undefined} className={`flex flex-col items-center gap-1 rounded-card text-[12px] font-medium ${on(href) ? "text-black" : "text-quiet"}`}>
-            <span className={`grid h-8 w-12 place-items-center rounded-full ${on(href) ? "bg-brand text-black" : ""}`}><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg></span>
+            <span className={`grid h-8 w-12 place-items-center rounded-full ${on(href) ? "bg-brand text-white" : ""}`}><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg></span>
             {label}
           </Link>
         ))}

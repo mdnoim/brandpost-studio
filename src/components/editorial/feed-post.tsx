@@ -8,10 +8,10 @@ import { SlideDesign } from "../slide-design";
 import { Portrait } from "../ui";
 
 /** The design that goes with a post, in the user's own brand. Text posts have none, carousels show their cover. */
-export function PostVisual({ brand, post, index = 0 }: { brand: Brand; post: PlanPost; index?: number }) {
+export function PostVisual({ brand, post }: { brand: Brand; post: PlanPost }) {
   if (post.format === "text") return null;
   if (post.format === "carousel") return <SlideDesign brand={brand} slides={slidesOf(post)} />;
-  if (post.format === "image") return <SlideDesign brand={brand} slides={[designOf(post, index)]} />;
+  if (post.format === "image") return <SlideDesign brand={brand} slides={[designOf(post)]} />;
   return (
     <div className="@container relative">
       <SlideDesign brand={brand} slides={[{ layout: "quote", title: post.hook || "Your hook goes here", body: "" }]} />

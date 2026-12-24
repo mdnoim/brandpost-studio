@@ -33,7 +33,7 @@ export function ProfilePicker() {
             const brand = workspaces[s.id]?.brand ?? s.brand;
             return (
               <li key={s.id}>
-                <button type="button" disabled={!ready} className={`${card} bg-white`} onClick={() => { actions.openSample(s.id); router.push("/calendar"); }}>
+                <button type="button" disabled={!ready} className={`${card} bg-white text-black`} onClick={() => { actions.openSample(s.id); router.push("/calendar"); }}>
                   <span aria-hidden className="relative block h-[170px] w-full overflow-hidden max-lg:hidden" style={{ background: brand.colors.background }}>
                     <span className="absolute left-1/2 top-7 block w-[62%] -translate-x-1/2 shadow-paper" style={{ rotate: `${[-5, 4, -3][i]}deg` }}><QuoteCard brand={brand} text={s.posts[[12, 6, 10][i]][0]} /></span>
                   </span>
@@ -50,11 +50,11 @@ export function ProfilePicker() {
             );
           })}
           <li>
-            <button type="button" disabled={!ready} className={`${card} bg-black text-white`} onClick={() => { actions.openOwn(); router.push(own?.setupDone ? "/calendar" : "/setup"); }}>
+            <button type="button" disabled={!ready} className={`${card} bg-yellow text-black`} onClick={() => { actions.openOwn(); router.push(own?.setupDone ? "/calendar" : "/setup"); }}>
               <span className="flex min-w-0 flex-1 flex-col lg:p-6">
                 <span className="font-display text-[24px] font-semibold leading-[1.05] tracking-[-0.025em] lg:text-[40px]">{own ? (own.brand.name ? `Continue as ${own.brand.name}` : "Continue your own setup") : <>Start with your own <span className="accent-serif">brand</span></>}</span>
-                <span className="mt-2 leading-snug max-lg:text-[14px] lg:mt-4">{own ? "Pick up where you left off." : "Thirteen short questions, one at a time."}</span>
-                <span className="mt-auto flex items-center justify-between pt-4 font-semibold max-lg:hidden">{own ? "Continue" : "Set up"}<span className={`${round} bg-white text-black`}><Arrow className="size-5" /></span></span>
+                <span className="mt-2 leading-snug max-lg:text-[14px] lg:mt-4">{own ? "Pick up where you left off." : "Fourteen short questions, one at a time."}</span>
+                <span className="mt-auto flex items-center justify-between pt-4 font-semibold max-lg:hidden">{own ? "Continue" : "Set up"}<span className={`${round} bg-black text-white`}><Arrow className="size-5" /></span></span>
               </span>
               <Arrow className="size-5 shrink-0 lg:hidden" />
             </button>

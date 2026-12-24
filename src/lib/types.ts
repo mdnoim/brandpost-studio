@@ -13,13 +13,39 @@ export type Aim = (typeof AIMS)[number];
 export const TONES = ["warm", "direct", "expert", "story", "bold"] as const;
 export type Tone = (typeof TONES)[number];
 
+/** Fonts that ship with the app. */
 export const FONT_IDS = ["source", "archivo", "newsreader", "bitter", "franklin"] as const;
-export type FontId = (typeof FONT_IDS)[number];
+/** One of the ids above, or "g:Family Name" for a font from Google Fonts. */
+export type FontId = string;
 
 export interface BrandColors {
   main: string;
   accent: string;
   background: string;
+}
+
+/** How the designs are put together. Colors and font stay the brand's own. */
+export interface Look {
+  /** A built-in look, or "reference" when it was read from the user's own inspiration. */
+  id: string;
+  align: "left" | "center";
+  place: "top" | "middle" | "bottom";
+  /** The one small detail a design may carry. */
+  mark: "none" | "line" | "dot" | "frame" | "band";
+  weight: 400 | 600 | 700;
+  caps: boolean;
+  /** Background of covers and single images. */
+  on: keyof BrandColors;
+}
+/** The pin or image the user picked. Only its style is used, never its content. */
+export interface Reference {
+  /** A small copy, kept in this browser */
+  image: string;
+  link: string | null;
+  look: Look;
+  colors: BrandColors;
+  /** What the user had before, to go back to. */
+  own: { colors: BrandColors; look: Look | null };
 }
 
 export interface Brand {
@@ -41,6 +67,9 @@ export interface Brand {
    */
   headshot: string | null;
   examples: [string, string, string];
+  /** Left out until the user picks one. */
+  look?: Look | null;
+  reference?: Reference | null;
 }
 
 export interface PillarIdea {

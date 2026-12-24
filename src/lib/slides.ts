@@ -1,3 +1,4 @@
+import { lookOf } from "./looks";
 import { FORMATS, type Brand, type PlanPost, type Script, type Slide, type SlideLayout, type Surface } from "./types";
 import { contentOf } from "./store";
 
@@ -19,16 +20,15 @@ export const BODY_HINT: Record<SlideLayout, string> = {
   framework: "One step per line, up to five.",
 };
 
-const DEFAULT_ON: Record<SlideLayout, Surface> = {
-  cover: "main", point: "background", statement: "accent", list: "background", contrast: "background", end: "main",
-  quote: "main", tips: "background", story: "main", framework: "background",
-};
-/** Points take turns between light and main, so a run of them has some rhythm. */
-export function surfaceOf(slides: Slide[], i: number): Surface {
+/** The background a slide gets when the user hasn't picked one. The look sets the tone, and slides with more to read stay light. */
+export function surfaceOf(slides: Slide[], i: number, brand: Pick<Brand, "look">): Surface {
   const s = slides[i];
+  const { on } = lookOf(brand);
   if (s.on) return s.on;
-  if (s.layout === "point" && slides.slice(0, i).filter((x) => x.layout === "point").length % 2) return "main";
-  return DEFAULT_ON[s.layout];
+  if (["cover", "quote", "story"].includes(s.layout)) return on;
+  if (s.layout === "end") return on === "background" ? "main" : on;
+  if (s.layout === "statement") return on === "accent" ? "main" : "accent";
+  return "background";
 }
 
 export const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -50,9 +50,8 @@ export function slidesOf(p: PlanPost): Slide[] {
     blank("end", "The one thing to remember", "A question for the reader?"),
   ];
 }
-const TURNS: Surface[] = ["main", "accent", "background"];
-export function designOf(p: PlanPost, index = 0): Slide {
-  return contentOf(p).design ?? { ...blank("quote", p.hook || "Your hook goes here"), on: TURNS[index % 3] };
+export function designOf(p: PlanPost): Slide {
+  return contentOf(p).design ?? blank("quote", p.hook || "Your hook goes here");
 }
 export function scriptOf(p: PlanPost): Script {
   return contentOf(p).script ?? { points: [1, 2, 3].map(() => ({ title: "", say: "" })), cta: contentOf(p).cta };

@@ -89,7 +89,7 @@ export function VideoEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
       title={<>Edit your<br /><span className="accent-serif">video</span></>}
       stage={
         <>
-          <div role="radiogroup" aria-label="Video size" className="mb-6 flex rounded-full bg-white p-1">
+          <div role="radiogroup" aria-label="Video size" className="mb-6 flex rounded-full bg-white p-1 text-black">
             {(Object.keys(VIDEO_SIZES) as VideoSize[]).map((s) => (
               <label key={s} className={`flex h-10 items-center rounded-full px-4 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${s === size ? "bg-black text-white" : "hover:bg-tint"}`}>
                 <input type="radio" name="size" checked={s === size} onChange={() => setSize(s)} className="sr-only" />{VIDEO_SIZES[s].label}
@@ -200,7 +200,7 @@ function Transport({ player, frames }: { player: PlayerRef | null; frames: numbe
       <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className={`${roundButton} size-14`}>
         <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden><path d={playing ? "M7 5h3.500v14H7zM13.5 5H17v14h-3.500z" : "M8 5.200v13.600L19 12z"} /></svg>
       </button>
-      <input type="range" aria-label="Position in the video" aria-valuetext={clock(frame)} min={0} max={frames - 1} value={Math.min(frame, frames - 1)} onChange={(e) => player?.seekTo(Number(e.target.value))} className="h-11 min-w-0 flex-1 accent-black focus-visible:outline-black" />
+      <input type="range" aria-label="Position in the video" aria-valuetext={clock(frame)} min={0} max={frames - 1} value={Math.min(frame, frames - 1)} onChange={(e) => player?.seekTo(Number(e.target.value))} className="h-11 min-w-0 flex-1 accent-yellow focus-visible:outline-black" />
       <span className="text-sm font-medium tabular-nums">{clock(frame)} / {clock(frames)}</span>
     </div>
   );

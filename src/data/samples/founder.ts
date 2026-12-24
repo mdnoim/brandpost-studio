@@ -1,3 +1,4 @@
+import { lookNamed } from "@/lib/looks";
 import type { SampleProfile } from "./build";
 import { founderContent } from "./content/founder";
 
@@ -18,6 +19,7 @@ export const founder: SampleProfile = {
     colors: { main: "#0F4C52", accent: "#FF8A5B", background: "#EDF2F1" },
     font: "archivo",
     headshot: "/headshots/ishaan.jpg",
+    look: lookNamed("clean"),
     examples: ["We shipped the boring thing first.\n\nNobody clapped.\n\nThen the support inbox went quiet, which is better.", "", ""],
   },
   strategy: {

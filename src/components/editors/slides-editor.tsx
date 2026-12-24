@@ -16,10 +16,10 @@ import { EditorLayout, Section, smallButton } from "./editor";
 const SURFACE_NAME: Record<Surface, string> = { main: "Main", accent: "Accent", background: "Light" };
 
 /** Edits a carousel, or the single design of an image post. */
-export function SlidesEditor({ ws, post, index }: { ws: Workspace; post: PlanPost; index: number }) {
+export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
   const { brand } = ws;
   const many = post.format === "carousel";
-  const slides = many ? slidesOf(post) : [designOf(post, index)];
+  const slides = many ? slidesOf(post) : [designOf(post)];
   const [picked, setPicked] = useState(0);
   const at = Math.min(picked, slides.length - 1);
   const slide = slides[at];
@@ -144,8 +144,8 @@ export function SlidesEditor({ ws, post, index }: { ws: Workspace; post: PlanPos
         <Section title="Background">
           <div role="radiogroup" aria-label="Background" className="flex flex-wrap gap-2">
             {(["main", "accent", "background"] as const).map((x) => (
-              <label key={x} className={`flex h-12 items-center gap-2.5 rounded-full border pl-2 pr-5 text-[15px] font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${surfaceOf(slides, at) === x ? "border-black bg-black text-white" : "border-hair hover:border-black"}`}>
-                <input type="radio" name="surface" checked={surfaceOf(slides, at) === x} onChange={() => change({ on: x })} className="sr-only" />
+              <label key={x} className={`flex h-12 items-center gap-2.5 rounded-full border pl-2 pr-5 text-[15px] font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${surfaceOf(slides, at, brand) === x ? "border-black bg-black text-white" : "border-hair hover:border-black"}`}>
+                <input type="radio" name="surface" checked={surfaceOf(slides, at, brand) === x} onChange={() => change({ on: x })} className="sr-only" />
                 <span aria-hidden className="size-8 rounded-full border border-hair" style={{ background: brand.colors[x] }} />{SURFACE_NAME[x]}
               </label>
             ))}
@@ -167,5 +167,5 @@ export function SlidesEditor({ ws, post, index }: { ws: Workspace; post: PlanPos
 }
 
 function Step({ label, back, ...p }: { label: string; back?: boolean; disabled: boolean; onClick: () => void }) {
-  return <button type="button" aria-label={label} {...p} className="grid size-11 shrink-0 place-items-center rounded-full bg-white hover:bg-black hover:text-white focus-visible:outline-black disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-black"><Arrow back={back} className="size-5" /></button>;
+  return <button type="button" aria-label={label} {...p} className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-black hover:bg-black hover:text-white focus-visible:outline-black disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-black"><Arrow back={back} className="size-5" /></button>;
 }

@@ -3,7 +3,7 @@
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { contrast, textOn } from "@/lib/color";
-import { FONTS } from "@/lib/options";
+import { fontOf, widthOf } from "@/lib/fonts";
 import type { Brand, Script, Surface } from "@/lib/types";
 import { curly } from "@/lib/typography";
 import { captions, timeline, type Scene } from "@/lib/video-timing";
@@ -56,7 +56,7 @@ export function PostVideo({ brand, hook, script, music, voice, voiceSeconds }: P
   const footOn = now === scenes.length - 1 && moved < 0.6 ? colors[surface(now - 1)] : bg;
 
   return (
-    <AbsoluteFill style={{ background: colors[surface(Math.max(0, now - 1))], fontFamily: FONTS[brand.font].body, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: colors[surface(Math.max(0, now - 1))], fontFamily: fontOf(brand.font).body, overflow: "hidden" }}>
       {now < scenes.length - 1 && <div style={{ position: "absolute", left: 0, bottom: 0, width: 1080, height: now === 0 ? height : run(frame, scenes[now].from, 18, 0, height, both), background: bg }} />}
       <div style={{ position: "absolute", left: circle.x - circle.r * grow, top: circle.y - circle.r * grow, width: circle.r * 2 * grow, height: circle.r * 2 * grow, borderRadius: circle.r * grow, background: colors.accent }} />
 
@@ -108,10 +108,10 @@ const leave = (f: number, frames: number) => run(f, frames - 9, 9, 0, -46, Easin
 const fade = (f: number, frames: number) => run(f, frames - 9, 9, 1, 0);
 
 function Opening({ brand, scene, f, on, top, height }: PartProps) {
-  const size = fit(scene.title, height > 1500 ? 15 : 13.6, 84, height > 1500 ? 82 : 62) * 10.8;
+  const size = fit(scene.title, height > 1500 ? 15 : 13.6, 84 / widthOf(brand.font), height > 1500 ? 82 : 62) * 10.8;
   return (
     <div style={{ position: "absolute", left: MARGIN, right: MARGIN, top: top + 46, opacity: fade(f, scene.frames), transform: `translateY(${leave(f, scene.frames)}px)` }}>
-      <Rise text={scene.title} f={f} start={4} step={3} size={size} font={FONTS[brand.font].heading} color={textOn(on)} />
+      <Rise text={scene.title} f={f} start={4} step={3} size={size} font={fontOf(brand.font).heading} color={textOn(on)} />
     </div>
   );
 }
@@ -121,16 +121,16 @@ function Point({ brand, scene, f, on, top, bottom, height, n }: PartProps & { n:
   const groups = captions(scene.say, scene.frames);
   const at = groups.findLastIndex((g) => f >= g.from);
   const g = groups[at];
-  const title = fit(scene.title || " ", height > 1500 ? 10.6 : 9.6, 84, 24) * 10.8;
+  const title = fit(scene.title || " ", height > 1500 ? 10.6 : 9.6, 84 / widthOf(brand.font), 24) * 10.8;
   const lit = contrast(accent, on) >= 1.9 ? accent : main;
   const spoken = g ? g.words.findLastIndex((_, i) => f - g.from >= (i / g.words.length) * g.frames * 0.9) : 0;
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height, opacity: fade(f, scene.frames) }}>
       <div style={{ position: "absolute", left: MARGIN, top: top + 75, width: 330, height: 330, overflow: "hidden", borderRadius: 165 }}>
-        <div style={{ fontFamily: FONTS[brand.font].heading, fontSize: 230, fontWeight: 700, lineHeight: "330px", letterSpacing: "-0.05em", textAlign: "center", color: textOn(accent), transform: `translateY(${run(f, 12, 18, 300, 0)}px)` }}>{n}</div>
+        <div style={{ fontFamily: fontOf(brand.font).heading, fontSize: 230, fontWeight: 700, lineHeight: "330px", letterSpacing: "-0.05em", textAlign: "center", color: textOn(accent), transform: `translateY(${run(f, 12, 18, 300, 0)}px)` }}>{n}</div>
       </div>
       <div style={{ position: "absolute", left: MARGIN, right: MARGIN, top: top + 460 }}>
-        <Rise text={scene.title} f={f} start={8} size={title} font={FONTS[brand.font].heading} color={textOn(on)} />
+        <Rise text={scene.title} f={f} start={8} size={title} font={fontOf(brand.font).heading} color={textOn(on)} />
       </div>
       {g && (
         <div style={{ position: "absolute", left: MARGIN - 14, right: MARGIN, bottom: bottom + 130, height: 212, display: "flex", flexWrap: "wrap", alignContent: "flex-start", rowGap: 4, fontSize: 86, fontWeight: 650, lineHeight: 1.14, letterSpacing: "-0.015em", color: textOn(on), transform: `translateY(${run(f, g.from, 7, 16, 0)}px)`, opacity: run(f, g.from, 4, 0, 1) }}>
@@ -149,7 +149,7 @@ function Ending({ brand, scene, f, on, top, bottom, height }: PartProps) {
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height, color, opacity: run(f, 10, 8, 0, 1) }}>
       <div style={{ position: "absolute", left: MARGIN, right: MARGIN, top: top + 46 }}>
-        <Rise text={scene.title} f={f} start={14} size={fit(scene.title || " ", 12.4, 84, tall ? 78 : 58) * 10.8} font={FONTS[brand.font].heading} color={color} />
+        <Rise text={scene.title} f={f} start={14} size={fit(scene.title || " ", 12.4, 84 / widthOf(brand.font), tall ? 78 : 58) * 10.8} font={fontOf(brand.font).heading} color={color} />
       </div>
       <div style={{ position: "absolute", left: MARGIN, right: MARGIN, bottom, display: "flex", alignItems: "center", gap: 34, transform: `translateY(${run(f, 22, 20, 60, 0)}px)`, opacity: run(f, 22, 10, 0, 1) }}>
         <div style={{ width: 190, height: 190, flexShrink: 0 }}><Portrait brand={brand} on={on} className="size-full" /></div>

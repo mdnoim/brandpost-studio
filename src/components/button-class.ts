@@ -1,6 +1,7 @@
 const VARIANT = {
-  primary: "bg-brand text-black border-brand hover:border-black",
+  primary: "bg-brand text-white border-brand hover:border-black",
   /** The main action on a blue surface. */
+  yellow: "bg-yellow text-black border-yellow hover:border-black",
   dark: "bg-black text-white border-black hover:bg-black-soft",
   secondary: "bg-white text-black border-hair hover:border-black",
   link: "border-transparent underline underline-offset-4 decoration-1 hover:decoration-2 !px-0",

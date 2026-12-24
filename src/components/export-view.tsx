@@ -110,7 +110,7 @@ function Downloads({ ws, plan }: { ws: Workspace; plan: Plan }) {
       <Hero
         title={<><span className="text-[0.84em]">Take it</span> <span className="accent-serif !text-[1.5em]">with you</span></>}
         visual={visuals.map((p, i) => (
-          <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual brand={ws.brand} post={p} index={plan.posts.indexOf(p)} /></div>
+          <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual brand={ws.brand} post={p} /></div>
         ))}
       >
         The words, the designs, or both. Made here in your browser.

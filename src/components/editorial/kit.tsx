@@ -14,7 +14,7 @@ export function Arrow({ className = "size-6", back = false }: { className?: stri
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`font-display text-[20px] font-semibold leading-none tracking-[-0.022em] text-black ${className}`}>
+    <span className={`font-display text-[20px] font-semibold leading-none tracking-[-0.022em] ${className}`}>
       Brandpost <span className="font-serif text-[1.2em] font-normal italic tracking-[-0.008em]">Studio</span>
     </span>
   );
@@ -23,7 +23,7 @@ export function Logo({ className = "" }: { className?: string }) {
 const CHIP = {
   white: "border-hair bg-white text-black",
   black: "border-black bg-black text-white",
-  line: "border-black/25 text-black",
+  line: "border-white/60 text-white",
 };
 export function Chip({ tone = "white", className = "", children }: { tone?: keyof typeof CHIP; className?: string; children: React.ReactNode }) {
   return <span className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium leading-none ${CHIP[tone]} ${className}`}>{children}</span>;
@@ -54,7 +54,7 @@ export function CopyButton({ text, label = "Copy", what, solid = false }: { text
       onClick={copy}
       disabled={!text.trim()}
       aria-label={state === "idle" ? `${label} ${what}` : undefined}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border font-medium transition-colors disabled:opacity-40 ${solid ? "h-12 border-brand bg-brand px-6 !font-semibold text-black hover:border-black" : "h-9 border-hair bg-white px-4 text-sm text-black hover:border-black"}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border font-medium transition-colors disabled:opacity-40 ${solid ? "h-12 border-brand bg-brand px-6 !font-semibold text-white hover:border-black" : "h-9 border-hair bg-white px-4 text-sm text-black hover:border-black"}`}
     >
       <span aria-live="polite">{state === "done" ? "Copied" : state === "failed" ? "Couldn’t copy" : label}</span>
     </button>

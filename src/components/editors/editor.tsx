@@ -23,7 +23,7 @@ export function Editor({ id }: { id: string }) {
     if (none) router.replace(`/calendar/${id}`);
   }, [none, id, router]);
   if (!ws || !post || none) return null;
-  return post.format === "video" ? <VideoEditor ws={ws} post={post} /> : <SlidesEditor key={post.id} ws={ws} post={post} index={index} />;
+  return post.format === "video" ? <VideoEditor ws={ws} post={post} /> : <SlidesEditor key={post.id} ws={ws} post={post} />;
 }
 
 /** Artwork on the blue stage, controls beside it. */
