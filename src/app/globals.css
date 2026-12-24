@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-brand: #0094ff;
+  --color-black: #000000;
+  --color-black-soft: #262626;
+  --color-tint: #d9efff;
+  --color-hair: #e4e8f2;
+  --color-quiet: #6b7085;
+  /* On the blue stage: large type is white, small text is black, so both stay readable. */
+  --color-stage-title: var(--stage-title);
+  --color-stage-text: var(--stage-text);
+  --color-done: #2f8f5b;
+  --font-display: "Inter Tight Variable", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -12px rgb(0 0 0 / 0.14);
+  --shadow-paper: 0 2px 4px rgb(0 0 0 / 0.08), 0 30px 60px -20px rgb(0 0 0 / 0.35);
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius-card: 14px;
+  --radius-panel: 20px;
+}
+
+@layer base {
+  html {
+    background: var(--color-white);
+    color: var(--color-black);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 640;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  button, select, summary, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: default; }
+  input, textarea, select { font: inherit; color: inherit; }
+  textarea { display: block; }
+  :focus-visible { outline: 2px solid var(--color-black); outline-offset: 2px; }
+  dialog { color: inherit; max-width: none; max-height: none; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+  @media (pointer: coarse) {
+    /* Stops iOS zooming into fields. */
+    input, textarea, select { font-size: 16px; }
+  }
+}
+
+@utility field {
+  width: 100%;
+  background: var(--color-white);
+  border: 1px solid var(--color-hair);
+  border-radius: var(--radius-card);
+  padding: 11px 16px;
+  &:hover { border-color: var(--color-quiet); }
+  &::placeholder { color: var(--color-quiet); }
+  &:focus-visible { outline: 2px solid var(--color-black); outline-offset: -1px; }
+  &[aria-invalid="true"] { border-color: var(--color-black); }
+}
+@utility field-big {
+  border-radius: var(--radius-panel);
+  padding: 18px 22px;
+  font-family: var(--font-display);
+  font-size: clamp(21px, 5.6vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+/* Color inputs as plain round swatches. */
+@utility swatch {
+  appearance: none;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  &::-webkit-color-swatch-wrapper { padding: 0; }
+  &::-webkit-color-swatch { border: 1px solid rgb(0 0 0 / 0.15); border-radius: 999px; }
+  &::-moz-color-swatch { border: 1px solid rgb(0 0 0 / 0.15); border-radius: 999px; }
+}
+:root {
+  --stage-from: #0094ff;
+  --stage-to: #0094ff;
+  --stage-line: rgb(255 255 255 / 0.26);
+  --stage-title: #ffffff;
+  --stage-text: #000000;
+  --stage-pill: #ffffff;
+  --stage-pill-text: #0094ff;
+}
+/* The brand blue with a thin grid. Heroes, the feed preview and empty states only. */
+@utility stage {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(var(--stage-from), var(--stage-to));
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: linear-gradient(var(--stage-line) 1px, transparent 1px), linear-gradient(90deg, var(--stage-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center top;
+    mask-image: linear-gradient(#000 40%, transparent);
+  }
+}
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 640;
+  letter-spacing: -0.038em;
+  line-height: 0.92;
+}
+/* The italic serif accent. Drawn larger, because its lowercase is smaller than the sans. */
+@utility accent-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.16em;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-hair);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}

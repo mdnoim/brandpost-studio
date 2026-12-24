@@ -1,0 +1,138 @@
+export const FORMATS = ["text", "image", "carousel", "video"] as const;
+export type Format = (typeof FORMATS)[number];
+
+export const ROLES = ["coach", "founder", "consultant", "creator", "other"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const AUDIENCES = ["clients", "investors", "hires", "partners"] as const;
+export type Audience = (typeof AUDIENCES)[number];
+
+export const AIMS = ["leads", "authority", "fundraising", "hiring", "calls", "courses"] as const;
+export type Aim = (typeof AIMS)[number];
+
+export const TONES = ["warm", "direct", "expert", "story", "bold"] as const;
+export type Tone = (typeof TONES)[number];
+
+export const FONT_IDS = ["source", "archivo", "newsreader", "bitter", "franklin"] as const;
+export type FontId = (typeof FONT_IDS)[number];
+
+export interface BrandColors {
+  main: string;
+  accent: string;
+  background: string;
+}
+
+export interface Brand {
+  role: Role | null;
+  name: string;
+  headline: string;
+  industry: string;
+  audiences: Audience[];
+  audienceNote: string;
+  aim: Aim | null;
+  offer: string;
+  tone: Tone | null;
+  words: [string, string, string];
+  colors: BrandColors;
+  font: FontId;
+  /**
+   * The headshot slot. A data URL (user upload) or a path such as
+   * "/headshots/renata.jpg". Null draws an initials portrait instead.
+   */
+  headshot: string | null;
+  examples: [string, string, string];
+}
+
+export interface PillarIdea {
+  name: string;
+  description: string;
+}
+export interface Pillar extends PillarIdea {
+  id: string;
+}
+
+/** Index 0 is Monday. Null means no post that day. */
+export type Rhythm = (Format | null)[];
+
+export interface Strategy {
+  pillars: Pillar[];
+  alternatives: PillarIdea[];
+  reason: string;
+  rhythm: Rhythm;
+  startDate: string;
+}
+
+/** Carousel slides use the first list, single images the second. All share a title and a body, so layouts swap without losing text. */
+export const SLIDE_LAYOUTS = ["cover", "point", "statement", "list", "contrast", "end"] as const;
+export const IMAGE_LAYOUTS = ["quote", "tips", "contrast", "story", "framework"] as const;
+export type SlideLayout = (typeof SLIDE_LAYOUTS)[number] | (typeof IMAGE_LAYOUTS)[number];
+export type Surface = keyof BrandColors;
+
+export interface Slide {
+  layout: SlideLayout;
+  title: string;
+  /** One item per line in lists. In "contrast", line one is before and line two is after. */
+  body: string;
+  /** Background color. Left out, each layout picks its own. */
+  on?: Surface;
+}
+export interface Script {
+  /** The hook opens the video, so only the points and the ending live here. */
+  points: { title: string; say: string }[];
+  cta: string;
+}
+
+/** The parts of a post that can be written or rewritten on their own. */
+export const PARTS = ["hook", "caption", "cta", "hashtags", "firstComment", "design", "slides", "script"] as const;
+export type Part = (typeof PARTS)[number];
+export type EditableField = Part | "angle" | "pillarId" | "format" | "date" | "video";
+
+export interface PostContent {
+  /** Three ways to open the post. The chosen one is also stored as the post's hook. */
+  hooks: string[];
+  caption: string;
+  cta: string;
+  hashtags: string;
+  firstComment: string;
+  /** Image posts */
+  design?: Slide;
+  /** Carousels */
+  slides?: Slide[];
+  /** Videos */
+  script?: Script;
+}
+export interface VideoSettings {
+  /** Off unless the user turns it on. */
+  music: boolean;
+  /** An uploaded recording. The sound itself is stored separately, under this post. */
+  voice: { name: string; seconds: number } | null;
+}
+
+export interface PlanPost {
+  id: string;
+  date: string;
+  format: Format;
+  pillarId: string;
+  hook: string;
+  angle: string;
+  content?: PostContent;
+  video?: VideoSettings;
+  /** Fields the user changed by hand. Regeneration must never overwrite these. */
+  edited: EditableField[];
+}
+
+export interface Plan {
+  startDate: string;
+  posts: PlanPost[];
+}
+
+export interface Workspace {
+  id: string;
+  sample: boolean;
+  setupDone: boolean;
+  brand: Brand;
+  strategy: Strategy | null;
+  plan: Plan | null;
+  /** Post id to the fingerprint it had when it was last exported. */
+  exported?: Record<string, string>;
+}

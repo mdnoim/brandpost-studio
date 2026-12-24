@@ -1,0 +1,63 @@
+import type { SampleProfile } from "./build";
+import { consultantContent } from "./content/consultant";
+
+export const consultant: SampleProfile = {
+  id: "sample-consultant",
+  summary: "Helps manufacturers explain what they make so buyers get in touch.",
+  brand: {
+    role: "consultant",
+    name: "Claire Okafor",
+    headline: "Marketing for manufacturers. Plain words, fewer brochures, better enquiries",
+    industry: "Marketing for manufacturers and industrial suppliers",
+    audiences: ["clients", "partners"],
+    audienceNote: "Managing directors and sales leads at family-owned manufacturers",
+    aim: "leads",
+    offer: "A four-week messaging project, from customer interviews to a rewritten website",
+    tone: "bold",
+    words: ["sharp", "dry", "thorough"],
+    colors: { main: "#F5C62C", accent: "#1C1C1C", background: "#FFFFFF" },
+    font: "franklin",
+    headshot: "/headshots/claire.jpg",
+    examples: ["'Trusted partner since 1974.'\n\nLovely. What do you make?", "", ""],
+  },
+  strategy: {
+    pillars: [
+      { name: "Say what you make", description: "Turning vague company language into words a buyer would use." },
+      { name: "Website repairs", description: "Page-by-page fixes that help people find a part and ask for a price." },
+      { name: "Sales and trade shows", description: "Marketing that helps the sales team on the stand and afterwards." },
+      { name: "How I work", description: "What a project looks like, who it suits and who it doesn’t." },
+    ],
+    alternatives: [
+      { name: "Overheard from buyers", description: "What purchasing teams say when the supplier has left the room." },
+      { name: "Good signs", description: "Industrial marketing that works, and the reason it does." },
+    ],
+    reason:
+      "You need enquiries from firms that distrust marketing. Three pillars give away useful fixes they can check for themselves. The last one removes the doubt about hiring you.",
+    rhythm: ["image", "text", "carousel", "video", "text", null, null],
+  },
+  written: consultantContent,
+  posts: [
+    ["'Innovative solutions' tells a buyer nothing. Name the part.", "One vague line, rewritten with the product, the size and the use."],
+    ["Your website lists every product and no reason to call.", "Four plain facts that belong next to a part number."],
+    ["Before the trade show: eight things to settle by Friday.", "A checklist for the week before, ending with who follows up."],
+    ["What I read first when I open a new client’s website.", "The order I look in, and what each page tells me about the firm."],
+    ["Ask your longest customer why they stay. Write down their exact words.", "The three questions to ask, and why you shouldn’t tidy up the answers."],
+    ["If your datasheet is your homepage, engineers cope and buyers leave.", "Two readers, two jobs. What each one needs on the first screen."],
+    ["Your sales team already wrote your best marketing. Check their sent folder.", "How to turn a good reply to a customer into a web page."],
+    ["How a messaging project runs, week by week.", "Interviews, drafts, arguments, launch. What the client does in each week."],
+    ["Say what you make in one sentence. No adjectives.", "Try it live with three practice sentences and fix them on screen."],
+    ["Your contact form asks nine questions. A buyer has one.", "Which fields to cut and what to ask on the phone instead."],
+    ["A badge scan is not a lead. A conversation is.", "What to write down on the stand so Monday’s call has a point."],
+    ["Three projects I turn down, and who I send them to.", "Being clear about fit saves everyone a proposal. [add your real example]"],
+    ["Rewrite your 'About' page in five passes.", "One pass per slide: facts, order, verbs, proof, cuts."],
+    ["Let’s fix a product page for a valve nobody can find.", "A made-up product page, repaired from the title down."],
+    ["The brochure isn’t dead. It’s just doing the wrong job.", "Hand it over after the talk, not instead of it."],
+    ["I’d rather cut your budget than spend it on guesswork.", "What to stop paying for until the message is clear."],
+    ["Your competitor says 'quality' too. So what do you say?", "Swap the claim for the inspection, tolerance or test behind it."],
+    ["The seven pages an industrial website needs. The rest can wait.", "One page per slide, with the question each has to answer."],
+    ["The follow-up email to send the Monday after a show.", "Read it aloud, line by line. It’s shorter than you’d think."],
+    ["I don’t start with a logo. I start with your lost quotes.", "What lost work says about your message. [add your real example]"],
+    ["Lead times sell. Put yours where people can see it.", "Why a buyer checks delivery before price, and where to show it."],
+    ["Delete your homepage slider. Nobody is waiting for slide three.", "Pick the one thing it should say and give it the space."],
+  ],
+};
