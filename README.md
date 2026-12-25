@@ -43,7 +43,7 @@ There are no accounts or passwords. Each person who sets up a brand gets a profi
 
 All 1,971 families on Google Fonts can be used for headings. The list is `src/data/google-fonts.json`, and `src/lib/fonts.ts` loads a family from `fonts.googleapis.com` when someone picks it. Five fonts are bundled and work offline.
 
-A design style (`src/lib/looks.ts`) sets where words sit and one small detail. People can pick a built-in one, or bring a pin or image. `src/lib/reference.ts` reads the image's colors and layout in the browser: where the words, photo and shapes sit. When AI is on, the image also goes to Claude (`readLook` in `src/lib/ai.ts`), which reads the lettering and finer details. Only the style is used, never the image's words or subject. People can change every part by hand and add their own photo, which stays in the browser. `src/app/api/pin/route.ts` fetches the picture of a public pin, and only ever from Pinterest.
+A design style (`src/lib/looks.ts`) sets where words sit and one small detail. People can pick a built-in one, or bring a link or image. `src/lib/reference.ts` reads the image's colors and layout in the browser: where the words, photo and shapes sit. When AI is on, the image also goes to Claude (`readLook` in `src/lib/ai.ts`), which reads the lettering and finer details. Only the style is used, never the image's words or subject. People can change every part by hand and add their own photo, which stays in the browser. `src/app/api/picture/route.ts` fetches the preview picture of a public page, such as a pin, a post or a portfolio. It opens public https addresses only (`src/lib/public-fetch.ts`) and stores nothing. Posts that need a login can’t be read, so people paste a screenshot instead.
 
 ## Where things are
 

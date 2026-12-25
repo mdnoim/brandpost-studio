@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isHex } from "@/lib/color";
 import { LOOKS, lookNamed, lookOf, stockColors } from "@/lib/looks";
-import { DESIGN_TYPES, pinImage, pinLink, pinterestSearch } from "@/lib/pin";
+import { DESIGN_TYPES, cleanLink, linkImage, pinterestSearch, siteName } from "@/lib/links";
 import { closer, readReference } from "@/lib/reference";
 import { HIGHLIGHTS, PHOTO_SLOTS, SHAPES, TYPE_SIZES, type Brand, type Look } from "@/lib/types";
 import { useAi, useAllowance } from "@/lib/use-ai";
@@ -27,7 +27,7 @@ const CHOICES: Choice[] = [
 ];
 const DEFAULTS = { photo: "none", shape: "none", size: "medium", highlight: "none" } as const;
 
-/** Where the look of every design comes from: a pin, the user's own image, or a built-in style. */
+/** Where the look of every design comes from: a link, the user's own image, or a built-in style. */
 export function Inspiration({ a11y, brand, big, onChange }: { a11y: A11y; brand: Brand; big: boolean; onChange: (c: Partial<Brand>) => void }) {
   const [type, setType] = useState<string>(DESIGN_TYPES[0]);
   const [text, setText] = useState("");
@@ -69,18 +69,18 @@ export function Inspiration({ a11y, brand, big, onChange }: { a11y: A11y; brand:
     setReading(false);
   }, [brand, onChange, aiOn, run]);
 
-  async function takePin() {
-    const link = pinLink(text);
-    if (!link) return setNote("That isn’t a link to one pin. Open the pin on Pinterest, then copy its link.");
+  async function takeLink() {
+    const link = cleanLink(text);
+    if (!link) return setNote("That doesn’t look like a link. Open the post, then copy its link.");
     setBusy(true);
     setNote("");
-    const image = await pinImage(link);
+    const image = await linkImage(link);
     if (image) return apply(image, link);
     setBusy(false);
-    setNote("This page can’t open that pin by itself. On Pinterest, right-click or hold the picture, copy or save it, then paste or upload it here.");
+    setNote(`We couldn’t get the picture from ${siteName(link)}. Some posts only open for people who are logged in. Copy the picture or take a screenshot, then paste or upload it here.`);
   }
 
-  // Lets people copy a picture on Pinterest and paste it anywhere on this page.
+  // Lets people copy a picture on any site and paste it anywhere on this page.
   const latest = useRef({ apply, text });
   useEffect(() => { latest.current = { apply, text }; });
   useEffect(() => {
@@ -88,7 +88,7 @@ export function Inspiration({ a11y, brand, big, onChange }: { a11y: A11y; brand:
       const image = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
       if (!image) return;
       e.preventDefault();
-      void latest.current.apply(image, pinLink(latest.current.text));
+      void latest.current.apply(image, cleanLink(latest.current.text));
     };
     window.addEventListener("paste", paste);
     return () => window.removeEventListener("paste", paste);
@@ -130,16 +130,16 @@ export function Inspiration({ a11y, brand, big, onChange }: { a11y: A11y; brand:
           </div>
         ) : (
           <>
-            <label htmlFor="pin" className="block text-sm font-semibold">Found one? Paste its link or the picture itself</label>
+            <label htmlFor="link" className="block text-sm font-semibold">Found one, on any site? Paste its link or the picture itself</label>
             <div className="mt-2 flex flex-wrap gap-2">
-              <input id="pin" value={text} inputMode="url" autoComplete="off" placeholder="pinterest.com/pin/…" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void takePin(); } }} className="field !w-auto min-w-[180px] flex-1" />
-              <Button variant="secondary" disabled={busy || !text.trim()} onClick={takePin}>{busy ? "Reading…" : "Use pin"}</Button>
+              <input id="link" value={text} inputMode="url" autoComplete="off" placeholder="Link from Pinterest, Instagram, Facebook…" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void takeLink(); } }} className="field !w-auto min-w-[180px] flex-1" />
+              <Button variant="secondary" disabled={busy || !text.trim()} onClick={takeLink}>{busy ? "Reading…" : "Use link"}</Button>
               <Button variant="secondary" disabled={busy} onClick={() => file.current?.click()}>Upload image</Button>
             </div>
             {aiOn && <p className="mt-2 text-sm text-quiet">The picture is sent to Claude, which reads its style.</p>}
           </>
         )}
-        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Inspiration image" data-testid="inspiration" onChange={(e) => { const f = e.target.files?.[0]; if (f) void apply(f, pinLink(text)); e.target.value = ""; }} />
+        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Inspiration image" data-testid="inspiration" onChange={(e) => { const f = e.target.files?.[0]; if (f) void apply(f, cleanLink(text)); e.target.value = ""; }} />
         {ai.error && reference && !reference.close && <p role="alert" className="mt-3 text-sm font-medium">{ai.error.message} The browser’s own reading is in use.</p>}
         {note && <p role="alert" className="mt-3 text-sm font-medium">{note}</p>}
       </div>
