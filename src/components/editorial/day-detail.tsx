@@ -10,11 +10,13 @@ import { MAX_HOOK_WORDS, countTags, countWords, hasPlaceholder, hookProblems, te
 import { actions, contentOf } from "@/lib/store";
 import { FORMATS, type Format, type PostContent } from "@/lib/types";
 import { useRewrite } from "@/lib/use-rewrite";
+import { visualOf } from "@/lib/prompt";
 import { useWorkspace } from "@/lib/use-workspace";
 import { fullPost } from "@/lib/export-plan";
 import { buttonClass } from "../button-class";
 import { FeedPost, PostVisual, SwipeSlides } from "./feed-post";
 import { Arrow, Chip, CopyButton, FormatTag } from "./kit";
+import { VisualChoice } from "./visual-choice";
 import { RewritePart, WriteBar } from "./rewrite";
 
 const input = "w-full rounded-card border border-hair bg-white px-4 py-3 text-[16px] leading-[1.55] placeholder:text-quiet hover:border-quiet focus-visible:border-black focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-black";
@@ -49,7 +51,8 @@ export function DayDetail({ id }: { id: string }) {
   const go = (n: number, label: string) => (
     <button type="button" aria-label={label} disabled={!plan.posts[n]} onClick={() => router.push(`/calendar/${plan.posts[n].id}`)} className="grid size-11 place-items-center rounded-full border border-hair bg-white hover:border-black focus-visible:outline-black disabled:opacity-40"><Arrow back={n < i} className="size-5" /></button>
   );
-  const visual = <PostVisual brand={ws.brand} post={post} />;
+  const designed = visualOf(ws.brand, post) === "design";
+  const visual = <PostVisual ws={ws} post={post} />;
 
   return (
     <div className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-x-14 px-5 pt-[84px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:px-10 lg:pt-[104px] xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
@@ -64,7 +67,7 @@ export function DayDetail({ id }: { id: string }) {
 
       <aside aria-label="Feed preview" className="mt-8 lg:order-1 lg:row-span-2 lg:mt-0">
         <div className="stage no-scrollbar flex flex-col items-center overflow-y-auto rounded-panel border border-hair px-4 py-10 sm:px-10 lg:sticky lg:top-6 lg:h-[calc(100dvh-48px)] lg:min-h-[620px] lg:py-8">
-          <div className="mb-5 flex w-full max-w-[400px] items-center justify-between lg:mt-auto"><Chip className="max-[359px]:hidden">In the feed</Chip>{post.format === "carousel" && <Chip tone="black">Swipe right <Arrow className="size-3.5" /> See more</Chip>}</div>
+          <div className="mb-5 flex w-full max-w-[400px] items-center justify-between lg:mt-auto"><Chip className="max-[359px]:hidden">In the feed</Chip>{designed && post.format === "carousel" && <Chip tone="black">Swipe right <Arrow className="size-3.5" /> See more</Chip>}</div>
           <div className="relative w-full max-w-[400px]">
             <FeedPost
               key={post.id}
@@ -72,10 +75,10 @@ export function DayDetail({ id }: { id: string }) {
               hook={post.hook || "Your hook goes here"}
               body={body}
               className="rounded-card shadow-paper"
-              visual={post.format === "carousel" ? <SwipeSlides brand={ws.brand} post={post} /> : visual}
+              visual={designed && post.format === "carousel" ? <SwipeSlides ws={ws} post={post} /> : visual}
             />
           </div>
-          {post.format !== "text" && <Link href={`/calendar/${post.id}/edit`} className={buttonClass("yellow", "mt-6")}>{EDITOR[post.format]}<Arrow className="size-5" /></Link>}
+          {designed && post.format !== "text" && <Link href={`/calendar/${post.id}/edit`} className={buttonClass("yellow", "mt-6")}>{EDITOR[post.format]}<Arrow className="size-5" /></Link>}
           <span className="lg:mb-auto" />
         </div>
       </aside>
@@ -106,6 +109,8 @@ export function DayDetail({ id }: { id: string }) {
         <Text title="Call to action" tools={<RewritePart ai={ai} post={post} part="cta" />} value={c.cta} placeholder="One question or next step" onChange={(cta) => write({ cta })} />
         <Text title="Hashtags" tools={<RewritePart ai={ai} post={post} part="hashtags" />} value={c.hashtags} notes={c.hashtags && (countTags(c.hashtags) < 3 || countTags(c.hashtags) > 5) ? ["Three to five works best."] : []} placeholder="#three #to #five" onChange={(hashtags) => write({ hashtags })} />
         <Text title="First comment" tools={<RewritePart ai={ai} post={post} part="firstComment" />} value={c.firstComment} placeholder="A useful extra, posted straight after" onChange={(firstComment) => write({ firstComment })} />
+
+        <VisualChoice ws={ws} post={post} />
 
         <section aria-labelledby="plan">
           <Head id="plan" title="In the plan" action={<FormatTag format={post.format} />} />

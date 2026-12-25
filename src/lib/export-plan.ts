@@ -3,6 +3,7 @@
 import { dayMonth, longDate, weekdayIndex } from "./dates";
 import { CannotMakeVideo, canMakeVideo, carouselPdf, slidePng, videoMp4 } from "./export-media";
 import { FORMAT_LABEL, WEEKDAYS } from "./options";
+import { promptOf, visualOf } from "./prompt";
 import { hasPlaceholder } from "./rules";
 import { brandFor, designOf, scriptOf, slidesOf } from "./slides";
 import { contentOf } from "./store";
@@ -17,9 +18,11 @@ export function fullPost(p: PlanPost) {
 }
 
 /** What still stands between this post and posting it. Null means it's ready. */
-export function missing(p: PlanPost): string | null {
+export function missing(brand: Pick<Brand, "visual">, p: PlanPost): string | null {
   const c = contentOf(p);
   if (!p.hook.trim() || !c.caption.trim()) return "Not written yet";
+  const kind = visualOf(brand, p);
+  if (kind === "none") return [fullPost(p), c.firstComment].some(hasPlaceholder) ? "Add your example" : null;
   if (p.format === "carousel" && !c.slides) return "No slides yet";
   if (p.format === "video" && !hasScript(p)) return "No script yet";
   const text = [fullPost(p), c.firstComment];
@@ -32,7 +35,7 @@ const hasScript = (p: PlanPost) => Boolean(p.content?.script?.points.every((x) =
 
 /** Changes when the post or the look changes, so "Exported" never describes an old version. */
 export function fingerprint(brand: Brand, p: PlanPost) {
-  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.look, brand.photo?.slice(-60), p.photo?.slice(-60), brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
+  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.visual, p.prompt, brand.visual, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.look, brand.photo?.slice(-60), p.photo?.slice(-60), brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return `${h.toString(36)}-${text.length}`;
@@ -49,10 +52,10 @@ export function captionsCsv(ws: Workspace, posts: PlanPost[]): Blob {
     return `"${safe.replace(/"/g, '""')}"`;
   };
   const rows = [
-    ["Date", "Day", "Format", "Pillar", "Hook", "Caption", "Call to action", "Hashtags", "First comment", "Whole post"],
+    ["Date", "Day", "Format", "Pillar", "Hook", "Caption", "Call to action", "Hashtags", "First comment", "Whole post", "Picture prompt"],
     ...posts.map((p) => {
       const c = contentOf(p);
-      return [p.date, WEEKDAYS[weekdayIndex(p.date)], FORMAT_LABEL[p.format], pillarName(ws, p), p.hook, c.caption, c.cta, c.hashtags, c.firstComment, fullPost(p)];
+      return [p.date, WEEKDAYS[weekdayIndex(p.date)], FORMAT_LABEL[p.format], pillarName(ws, p), p.hook, c.caption, c.cta, c.hashtags, c.firstComment, fullPost(p), visualOf(ws.brand, p) === "prompt" ? promptOf(ws, p) : ""];
     }),
   ];
   // The mark at the start tells Excel the file is UTF-8.
@@ -60,8 +63,8 @@ export function captionsCsv(ws: Workspace, posts: PlanPost[]): Blob {
 }
 
 /** Posts that have something to put in the ZIP. */
-export const hasDesign = (p: PlanPost, videos: boolean) =>
-  p.format === "image" ? Boolean(p.hook.trim() || p.content?.design) : p.format === "carousel" ? Boolean(p.content?.slides) : p.format === "video" ? videos && hasScript(p) : false;
+export const hasDesign = (b: Pick<Brand, "visual">, p: PlanPost, videos: boolean) =>
+  visualOf(b, p) !== "design" ? visualOf(b, p) === "prompt" && Boolean(p.hook.trim()) : p.format === "image" ? Boolean(p.hook.trim() || p.content?.design) : p.format === "carousel" ? Boolean(p.content?.slides) : p.format === "video" ? videos && hasScript(p) : false;
 
 export interface ZipResult {
   blob: Blob;
@@ -72,33 +75,38 @@ export interface ZipResult {
 
 /** One folder per post: the files to upload, and the words to paste. */
 export async function designsZip(ws: Workspace, posts: PlanPost[], videos: boolean, signal: AbortSignal, onStep: (text: string, share: number) => void): Promise<ZipResult> {
-  const { brand } = ws;
-  const todo = posts.filter((p) => hasDesign(p, videos));
+  const isVideo = (p: PlanPost) => p.format === "video" && visualOf(ws.brand, p) === "design";
+  const todo = posts.filter((p) => hasDesign(ws.brand, p, videos));
   // Checked first, so nobody waits for the drawings and then finds out.
-  if (todo.some((p) => p.format === "video") && !(await canMakeVideo())) throw new CannotMakeVideo();
+  if (todo.some(isVideo) && !(await canMakeVideo())) throw new CannotMakeVideo();
   const { strToU8, zipSync } = await import("fflate");
   const bytes = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
   const files: Record<string, Uint8Array> = {};
   const notes: string[] = [];
   // A video takes far longer than a drawing, so it fills more of the bar.
-  const weight = (p: PlanPost) => (p.format === "video" ? 12 : 1);
+  const weight = (p: PlanPost) => (isVideo(p) ? 12 : 1);
   const total = todo.reduce((n, p) => n + weight(p), 0);
   let done = 0;
 
   for (const [n, p] of todo.entries()) {
     signal.throwIfAborted();
-    const step = (part = 0) => onStep(`${p.format === "video" ? "Video" : "Design"} for ${dayMonth(p.date)}, ${n + 1} of ${todo.length}`, (done + part * weight(p)) / total);
+    const step = (part = 0) => onStep(`${isVideo(p) ? "Video" : visualOf(ws.brand, p) === "prompt" ? "Prompt" : "Design"} for ${dayMonth(p.date)}, ${n + 1} of ${todo.length}`, (done + part * weight(p)) / total);
     step();
     const dir = `${p.date}-${p.format}/`;
     const c = contentOf(p);
     files[`${dir}post.txt`] = strToU8([longDate(p.date), fullPost(p), c.firstComment.trim() && `FIRST COMMENT${NL}${c.firstComment.trim()}`].filter(Boolean).join("\n\n").replace(/\r?\n/g, NL));
-    if (p.format === "image") files[`${dir}design.png`] = await bytes(await slidePng(brandFor(brand, p), [designOf(p)], 0));
+    if (visualOf(ws.brand, p) === "prompt") {
+      files[`${dir}prompt.txt`] = strToU8(promptOf(ws, p).replace(/\r?\n/g, NL));
+      done += weight(p);
+      continue;
+    }
+    if (p.format === "image") files[`${dir}design.png`] = await bytes(await slidePng(brandFor(ws, p), [designOf(p)], 0));
     if (p.format === "carousel") {
       const slides = slidesOf(p);
-      files[`${dir}carousel.pdf`] = await bytes(await carouselPdf(brandFor(brand, p), slides, p.hook, (d) => step((d / slides.length) * 0.6)));
+      files[`${dir}carousel.pdf`] = await bytes(await carouselPdf(brandFor(ws, p), slides, p.hook, (d) => step((d / slides.length) * 0.6)));
       for (let i = 0; i < slides.length; i++) {
         signal.throwIfAborted();
-        files[`${dir}slide-${i + 1}.png`] = await bytes(await slidePng(brandFor(brand, p), slides, i));
+        files[`${dir}slide-${i + 1}.png`] = await bytes(await slidePng(brandFor(ws, p), slides, i));
       }
     }
     if (p.format === "video") {
@@ -107,7 +115,7 @@ export async function designsZip(ws: Workspace, posts: PlanPost[], videos: boole
       if (voice && !recording) notes.push(`The voiceover for ${dayMonth(p.date)} isn’t in this browser any more, so that video has none.`);
       const url = recording ? URL.createObjectURL(recording) : null;
       try {
-        const props = { brand, hook: p.hook, script: scriptOf(p), music, voice: url, voiceSeconds: url ? voice?.seconds : undefined };
+        const props = { brand: brandFor(ws, p), hook: p.hook, script: scriptOf(p), music, voice: url, voiceSeconds: url ? voice?.seconds : undefined };
         const { w, h } = VIDEO_SIZES.feed;
         files[`${dir}video-${w}x${h}.mp4`] = await bytes(await videoMp4(props, "feed", signal, step));
       } finally {

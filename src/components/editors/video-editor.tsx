@@ -4,7 +4,7 @@ import { Player, type PlayerRef } from "@remotion/player";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CannotMakeVideo, download, videoMp4 } from "@/lib/export-media";
 import { countWords, hasPlaceholder, hookProblems, textProblems } from "@/lib/rules";
-import { scriptOf, slug } from "@/lib/slides";
+import { brandFor, scriptOf, slug } from "@/lib/slides";
 import { actions } from "@/lib/store";
 import type { PlanPost, Script, Workspace } from "@/lib/types";
 import { useRewrite } from "@/lib/use-rewrite";
@@ -17,7 +17,7 @@ import { PostVideo, type PostVideoProps } from "../video/post-video";
 import { EditorLayout, Section, smallButton } from "./editor";
 
 export function VideoEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
-  const { brand } = ws;
+  const brand = brandFor(ws, post);
   const script = scriptOf(post);
   const { music, voice } = post.video ?? { music: false, voice: null };
   const [size, setSize] = useState<VideoSize>("feed");

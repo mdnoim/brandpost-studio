@@ -45,6 +45,10 @@ All 1,971 families on Google Fonts can be used for headings. The list is `src/da
 
 A design style (`src/lib/looks.ts`) sets where words sit and one small detail. People can pick a built-in one, or bring a link or image. `src/lib/reference.ts` reads the image's colors and layout in the browser: where the words, photo and shapes sit. When AI is on, the image also goes to Claude (`readLook` in `src/lib/ai.ts`), which reads the lettering and finer details. Only the style is used, never the image's words or subject. People can change every part by hand and add their own photo, which stays in the browser. `src/app/api/picture/route.ts` fetches the preview picture of a public page, such as a pin, a post or a portfolio. It opens public https addresses only (`src/lib/public-fetch.ts`) and stores nothing. Posts that need a login can’t be read, so people paste a screenshot instead.
 
+Several pictures, or one screenshot of an Instagram page, give a set of styles. `src/lib/grid.ts` finds the posts in the screenshot, each is read as its own style, and the posts in the plan take turns with them (`brandFor` in `src/lib/slides.ts`).
+
+A post can also go without a design, or with a prompt for another image or video tool. `src/lib/prompt.ts` writes the prompt from the post, the brand’s style and what the person asks for. When AI is on, Claude fits it closer to the post.
+
 ## Where things are
 
 - `src/data/samples` sample profiles and their hand-written plans

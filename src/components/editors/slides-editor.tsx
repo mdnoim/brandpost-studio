@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { carouselPdf, download, slidePng } from "@/lib/export-media";
 import { MAX_SLIDES, MIN_SLIDES, hasPlaceholder, textProblems } from "@/lib/rules";
-import { BODY_HINT, brandFor, LAYOUT_LABEL, designOf, lines, slidesOf, slug, surfaceOf } from "@/lib/slides";
+import { BODY_HINT, brandFor, LAYOUT_LABEL, designOf, lines, slidesOf, slug, styleAt, stylesOf, surfaceOf } from "@/lib/slides";
 import { lookOf } from "@/lib/looks";
 import { actions } from "@/lib/store";
 import { IMAGE_LAYOUTS, SLIDE_LAYOUTS, type PlanPost, type Slide, type Surface, type Workspace } from "@/lib/types";
@@ -19,7 +19,7 @@ const SURFACE_NAME: Record<Surface, string> = { main: "Main", accent: "Accent", 
 
 /** Edits a carousel, or the single design of an image post. */
 export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
-  const brand = brandFor(ws.brand, post);
+  const brand = brandFor(ws, post);
   const many = post.format === "carousel";
   const slides = many ? slidesOf(post) : [designOf(post)];
   const [picked, setPicked] = useState(0);
@@ -66,6 +66,7 @@ export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
     setJob(null);
   }
 
+  const styles = stylesOf(ws.brand);
   const usesPhoto = (lookOf(brand).photo ?? "none") !== "none";
   const items = lines(slide.body).length;
   const notes = [
@@ -151,6 +152,18 @@ export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
                 <input type="radio" name="surface" checked={surfaceOf(slides, at, brand) === x} onChange={() => change({ on: x })} className="sr-only" />
                 <span aria-hidden className="size-8 rounded-full border border-hair" style={{ background: brand.colors[x] }} />{SURFACE_NAME[x]}
               </label>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {styles && (
+        <Section title="Style" action={post.style != null && <button type="button" className={smallButton} onClick={() => actions.setPostStyle(ws.id, post.id, null)}>Take turns again</button>}>
+          <div role="group" aria-label="Style" className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
+            {styles.map((_, i) => (
+              <button key={i} type="button" aria-label={`Style ${i + 1}`} aria-pressed={styleAt(ws, post) === i} onClick={() => actions.setPostStyle(ws.id, post.id, i)} className={`overflow-hidden rounded-[8px] border border-hair ring-offset-2 ${styleAt(ws, post) === i ? "ring-3 ring-brand" : "hover:border-black"}`}>
+                <SlideDesign brand={brandFor(ws, { ...post, style: i })} slides={slides} index={0} preview />
+              </button>
             ))}
           </div>
         </Section>

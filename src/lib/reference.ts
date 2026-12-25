@@ -2,7 +2,8 @@ import { contrast, textOn } from "./color";
 import { googleFonts, googleId } from "./fonts";
 import { openImage } from "./image";
 import type { LookResult } from "./look-schema";
-import type { Brand, BrandColors, Look, Reference } from "./types";
+import { MAX_STYLES, postsIn } from "./grid";
+import type { Brand, BrandColors, Look, PostStyle, Reference } from "./types";
 
 type Rgb = [number, number, number];
 const hex = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
@@ -182,8 +183,7 @@ function wordsIn(px: Uint8ClampedArray, w: number, h: number, ground: Rgb, skip:
 }
 
 /** Reads the style of a picture in the browser: its colors, and where the words, photo and shapes sit. */
-export async function readReference(file: Blob, brand: Brand, link: string | null): Promise<{ reference: Reference; jpeg: string }> {
-  const bmp = await openImage(file);
+function readStyle(bmp: ImageBitmap): { style: PostStyle; jpeg: string } {
   const draw = (width: number) => {
     const canvas = document.createElement("canvas");
     canvas.width = Math.min(width, bmp.width);
@@ -211,21 +211,80 @@ export async function readReference(file: Blob, brand: Brand, link: string | nul
   const look: Look = { id: "reference", ...words, mark: "none", weight: 700, caps: false, on: full ? "main" : on, photo: photo.slot, shape, shapeSide: side, card };
   const image = draw(420).canvas.toDataURL("image/jpeg", 0.8);
   const jpeg = draw(900).canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
-  bmp.close();
-  return { reference: { image, link, look, colors, font: null, own: brand.reference?.own ?? { colors: brand.colors, look: brand.look ?? null, font: brand.font } }, jpeg };
+  return { style: { image, look, colors }, jpeg };
+}
+
+
+/** Opens the pictures. One that shows a whole profile page gives each of its posts. */
+async function posts(files: Blob[]): Promise<ImageBitmap[]> {
+  const out: ImageBitmap[] = [];
+  for (const file of files) {
+    const bmp = await openImage(file);
+    const k = Math.min(1, 1300 / bmp.width, 3000 / bmp.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * k);
+    canvas.height = Math.round(bmp.height * k);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const boxes = postsIn(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+    if (!boxes.length) { out.push(bmp); continue; }
+    // A hair is trimmed off each side, so the gap between posts never shows.
+    for (const b of boxes) { const t = b.w * 0.012; out.push(await createImageBitmap(bmp, Math.round((b.x + t) / k), Math.round((b.y + t) / k), Math.round((b.w - t * 2) / k), Math.round((b.h - t * 2) / k))); }
+    bmp.close();
+  }
+  return out.slice(0, MAX_STYLES);
+}
+
+/** The posts side by side on one numbered sheet, so Claude can read them all in a single request. */
+function sheet(list: ImageBitmap[]): string {
+  const cols = Math.ceil(Math.sqrt(list.length)), tw = 300, th = 400, top = 34;
+  const canvas = document.createElement("canvas");
+  canvas.width = cols * (tw + 16);
+  canvas.height = Math.ceil(list.length / cols) * (th + top + 12);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#808080";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.font = "bold 26px sans-serif";
+  list.forEach((b, i) => {
+    const x = (i % cols) * (tw + 16) + 8, y = Math.floor(i / cols) * (th + top + 12) + top, k = Math.min(tw / b.width, th / b.height);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(String(i + 1), x, y - 7);
+    ctx.drawImage(b, x, y, b.width * k, b.height * k);
+  });
+  for (const q of [0.82, 0.65, 0.45]) { const out = canvas.toDataURL("image/jpeg", q).split(",")[1]; if (out.length < 390_000) return out; }
+  return canvas.toDataURL("image/jpeg", 0.25).split(",")[1];
+}
+
+/** Reads one picture as one style, or a profile page and several pictures as a set of them. `jpeg` is what Claude may look at. */
+export async function readReference(files: Blob[], brand: Brand, link: string | null): Promise<{ reference: Reference; jpeg: string }> {
+  const list = await posts(files);
+  const read: { style: PostStyle; jpeg: string }[] = [];
+  for (const bmp of list) {
+    read.push(readStyle(bmp));
+    // Lets the page breathe between posts.
+    await new Promise((r) => setTimeout(r));
+  }
+  const many = read.length > 1;
+  const jpeg = many ? sheet(list) : read[0].jpeg;
+  list.forEach((b) => b.close());
+  const own = brand.reference?.own ?? { colors: brand.colors, look: brand.look ?? null, font: brand.font };
+  return { reference: { ...read[0].style, link, font: null, own, ...(many && { set: read.map((r) => r.style) }) }, jpeg };
 }
 
 /** Puts Claude's closer reading in place of the browser's. */
-export async function closer(reference: Reference, r: LookResult): Promise<Reference> {
+async function refine(style: PostStyle, r: LookResult): Promise<PostStyle> {
   const wanted = r.font?.trim().toLowerCase();
   const font = wanted && (await googleFonts().catch(() => [])).find(([name]) => name.toLowerCase() === wanted);
   const { align, place, size, caps, photo, shape, shapeSide, mark, highlight, card, on } = r;
   const up = (c: string) => c.toUpperCase();
   return {
-    ...reference,
-    close: true,
+    image: style.image,
     font: font ? googleId(font) : null,
     colors: { main: up(r.main), accent: up(r.accent), background: up(r.background) },
     look: { id: "reference", align, place, size, caps, photo, shape, shapeSide, mark, highlight, card, on, ink: r.ink && up(r.ink), weight: r.weight === "light" ? 400 : r.weight === "medium" ? 600 : 700 },
   };
+}
+export async function closer(reference: Reference, seen: LookResult[]): Promise<Reference> {
+  const set = await Promise.all((reference.set ?? [reference]).map((s, i) => (seen[i] ? refine(s, seen[i]) : s)));
+  return { ...reference, ...set[0], font: set[0].font ?? null, close: true, ...(reference.set && { set }) };
 }

@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import { curly } from "@/lib/typography";
-import type { Brand, PlanPost } from "@/lib/types";
+import type { Brand, PlanPost, Workspace } from "@/lib/types";
 import { brandFor, designOf, slidesOf } from "@/lib/slides";
+import { visualOf } from "@/lib/prompt";
 import { SlideDesign } from "../slide-design";
 import { Portrait } from "../ui";
 
 /** The design that goes with a post, in the user's own brand. Text posts have none, carousels show their cover. */
-export function PostVisual({ brand: own, post }: { brand: Brand; post: PlanPost }) {
-  const brand = brandFor(own, post);
-  if (post.format === "text") return null;
+export function PostVisual({ ws, post }: { ws: Workspace; post: PlanPost }) {
+  const brand = brandFor(ws, post);
+  if (visualOf(ws.brand, post) !== "design") return null;
   if (post.format === "carousel") return <SlideDesign brand={brand} slides={slidesOf(post)} />;
   if (post.format === "image") return <SlideDesign brand={brand} slides={[designOf(post)]} />;
   return (
@@ -24,8 +25,8 @@ export function PostVisual({ brand: own, post }: { brand: Brand; post: PlanPost 
 }
 
 /** Every slide, side by side, scrolled the way readers swipe. */
-export function SwipeSlides({ brand: own, post }: { brand: Brand; post: PlanPost }) {
-  const brand = brandFor(own, post);
+export function SwipeSlides({ ws, post }: { ws: Workspace; post: PlanPost }) {
+  const brand = brandFor(ws, post);
   const slides = slidesOf(post);
   return (
     <div tabIndex={0} role="group" aria-label={`Carousel, ${slides.length} slides`} className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto bg-[#e9ecf4]">

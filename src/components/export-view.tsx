@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { addDays, dayMonth, longDate } from "@/lib/dates";
 import { captionsPdf } from "@/lib/export-booklet";
+import { visualOf } from "@/lib/prompt";
+import { brandFor } from "@/lib/slides";
 import { CannotMakeVideo, download } from "@/lib/export-media";
 import { captionsCsv, designsZip, fingerprint, hasDesign, missing } from "@/lib/export-plan";
 import { FORMAT_LABEL } from "@/lib/options";
@@ -44,10 +46,11 @@ function Downloads({ ws, plan }: { ws: Workspace; plan: Plan }) {
   const weeks = weeksOf(plan.startDate).map((w) => plan.posts.filter((p) => w.includes(p.date)));
   const posts = week === null ? plan.posts : weeks[week];
   const last = addDays(plan.startDate, PLAN_DAYS - 1);
-  const count = (f: PlanPost["format"]) => posts.filter((p) => p.format === f && hasDesign(p, true)).length;
-  const inZip = posts.filter((p) => hasDesign(p, videos));
-  const unready = posts.filter(missing).length;
-  const exported = (p: PlanPost) => ws.exported?.[p.id] === fingerprint(ws.brand, p);
+  const count = (f: PlanPost["format"]) => posts.filter((p) => p.format === f && visualOf(ws.brand, p) === "design" && hasDesign(ws.brand, p, true)).length;
+  const prompts = posts.filter((p) => visualOf(ws.brand, p) === "prompt" && hasDesign(ws.brand, p, true)).length;
+  const inZip = posts.filter((p) => hasDesign(ws.brand, p, videos));
+  const unready = posts.filter((p) => missing(ws.brand, p)).length;
+  const exported = (p: PlanPost) => ws.exported?.[p.id] === fingerprint(brandFor(ws, p), p);
   const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
   async function run(kind: Kind) {
@@ -71,7 +74,7 @@ function Downloads({ ws, plan }: { ws: Workspace; plan: Plan }) {
         included = zip.included;
         lines = zip.notes;
       }
-      actions.markExported(ws.id, Object.fromEntries(included.map((p) => [p.id, fingerprint(ws.brand, p)])));
+      actions.markExported(ws.id, Object.fromEntries(included.map((p) => [p.id, fingerprint(brandFor(ws, p), p)])));
       setResult({ kind, lines: [`Downloaded. ${plural(included.length, "post")} in the file.`, ...lines] });
     } catch (e) {
       if (!ctl.signal.aborted) {
@@ -103,14 +106,14 @@ function Downloads({ ws, plan }: { ws: Workspace; plan: Plan }) {
     );
   };
 
-  const visuals = plan.posts.filter((p) => p.format !== "text").slice(0, 3);
+  const visuals = plan.posts.filter((p) => visualOf(ws.brand, p) === "design").slice(0, 3);
   const pick = "flex h-11 shrink-0 cursor-pointer items-center rounded-full border px-5 text-[15px] font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2";
   return (
     <>
       <Hero
         title={<><span className="text-[0.84em]">Take it</span> <span className="accent-serif !text-[1.5em]">with you</span></>}
         visual={visuals.map((p, i) => (
-          <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual brand={ws.brand} post={p} /></div>
+          <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual ws={ws} post={p} /></div>
         ))}
       >
         The words, the designs, or both. Made here in your browser.
@@ -129,7 +132,7 @@ function Downloads({ ws, plan }: { ws: Workspace; plan: Plan }) {
             "zip",
             "Designs",
             <>
-              <p>{inZip.length ? <>A ZIP with a folder for each day: {[count("image") && plural(count("image"), "image"), count("carousel") && `${plural(count("carousel"), "carousel")} as PDF and PNG`, videos && count("video") && plural(count("video"), "video")].filter(Boolean).join(", ")}, and the text to paste.</> : "No finished designs in these days yet."}</p>
+              <p>{inZip.length ? <>A ZIP with a folder for each day: {[count("image") && plural(count("image"), "image"), count("carousel") && `${plural(count("carousel"), "carousel")} as PDF and PNG`, videos && count("video") && plural(count("video"), "video"), prompts && plural(prompts, "prompt")].filter(Boolean).join(", ")}, and the text to paste.</> : "No finished designs or prompts in these days yet."}</p>
               {count("video") > 0 && (
                 <label className="mt-4 flex items-center gap-3 text-black">
                   <Switch checked={videos} disabled={!!job} onChange={setVideos} />
@@ -151,7 +154,7 @@ function Downloads({ ws, plan }: { ws: Workspace; plan: Plan }) {
           </div>
           <ul className="panel mt-6 divide-y divide-hair overflow-hidden">
             {posts.map((p) => {
-              const need = missing(p);
+              const need = missing(ws.brand, p);
               const out = exported(p);
               return (
                 <li key={p.id}>

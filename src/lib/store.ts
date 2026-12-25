@@ -30,7 +30,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let started = false;
 
 const emit = () => listeners.forEach((l) => l());
-const loadFonts = () => Object.values(state.workspaces).forEach((w) => void ensureFont(w.brand.font));
+const loadFonts = () => Object.values(state.workspaces).forEach((w) => [w.brand.font, ...(w.brand.reference?.set ?? []).map((s) => s.font)].forEach((f) => f && void ensureFont(f)));
 
 async function flush() {
   if (!timer) return;
@@ -160,6 +160,14 @@ export const actions = {
   /** Kept apart from edited fields, so rewriting still works on the rest of the post. */
   setPostPhoto(id: string, postId: string, photo: string | null) {
     changePosts(id, (p) => (p.id === postId ? { ...p, photo } : p));
+  },
+  /** Design, prompt or nothing, with the prompt itself. */
+  setPostVisual(id: string, postId: string, x: Pick<Partial<PlanPost>, "visual" | "brief" | "prompt">) {
+    changePosts(id, (p) => (p.id === postId ? { ...p, ...x } : p));
+  },
+  /** Null goes back to taking turns. */
+  setPostStyle(id: string, postId: string, style: number | null) {
+    changePosts(id, (p) => (p.id === postId ? { ...p, style } : p));
   },
   editContent(id: string, postId: string, change: Partial<Omit<PostContent, "hooks">>) {
     changePosts(id, (p) => (p.id === postId ? touch({ ...p, content: { ...contentOf(p), ...change } }, Object.keys(change) as PlanPost["edited"]) : p));

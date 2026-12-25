@@ -23,6 +23,10 @@ const pillar = z.object({ id: z.string().max(20), name: z.string().max(80), desc
 export const aiRequest = z.discriminatedUnion("task", [
   /** The picture someone chose as inspiration: a small JPEG, base64. */
   z.object({ task: z.literal("look"), image: z.string().max(400_000).regex(/^[A-Za-z0-9+/]+=*$/) }),
+  /** Several posts on one numbered sheet. */
+  z.object({ task: z.literal("looks"), count: z.number().int().min(2).max(12), image: z.string().max(400_000).regex(/^[A-Za-z0-9+/]+=*$/) }),
+  /** A picture prompt to fit more closely to its post. */
+  z.object({ task: z.literal("prompt"), hook: short, angle: z.string().max(400), caption: z.string().max(3000), idea: z.string().max(600), draft: z.string().max(5000) }),
   z.object({ task: z.literal("strategy"), brand }),
   z.object({
     task: z.literal("plan"),
@@ -62,6 +66,8 @@ export type AiBrand = z.infer<typeof brand>;
 /** What each task gives back. */
 export interface AiResults {
   look: LookResult;
+  looks: { looks: LookResult[] };
+  prompt: { prompt: string };
   strategy: StrategyResult;
   plan: PlanResult;
   content: ContentResult;

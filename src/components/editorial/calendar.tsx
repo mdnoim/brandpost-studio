@@ -10,6 +10,7 @@ import { FORMATS, type Plan, type PlanPost, type Workspace } from "@/lib/types";
 import { curly } from "@/lib/typography";
 import { useRewrite } from "@/lib/use-rewrite";
 import { useWorkspace } from "@/lib/use-workspace";
+import { visualOf } from "@/lib/prompt";
 import { Confirm } from "../ui";
 import { PostVisual } from "./feed-post";
 import { Arrow, FormatTag } from "./kit";
@@ -44,7 +45,7 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
   // Days without posts take less room, so hooks get more.
   const busy = WEEKDAYS.map((_, i) => plan.posts.some((p) => weekdayIndex(p.date) === i));
   const columns = busy.map((b) => (b ? "minmax(0,1fr)" : "56px")).join(" ");
-  const visuals = plan.posts.filter((p) => p.format !== "text").slice(0, 3);
+  const visuals = plan.posts.filter((p) => visualOf(ws.brand, p) === "design").slice(0, 3);
 
   const inWeek = (n: number) => weeks[n].flatMap((d) => byDate.get(d) ?? []);
   const weekButton = (n: number) => {
@@ -75,7 +76,7 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
         <span className={`mt-2.5 block font-display leading-[1.2] tracking-[-0.008em] ${wide ? "text-[20px]" : "text-[16px]"} ${faded ? "" : "font-semibold"}`}>{p.hook ? curly(p.hook) : "Add a hook"}</span>
         <span className="mt-auto flex items-end justify-between gap-3 pt-3">
           <span className="text-[13px] leading-snug text-quiet">{name}{notes && <span className="block font-medium text-black">{notes}</span>}</span>
-          {!faded && p.format !== "text" && <span aria-hidden className={`shrink-0 overflow-hidden rounded-[4px] shadow-[0_1px_4px_rgb(0_0_0/0.25)] ${wide ? "w-14" : "w-10"}`}><PostVisual brand={ws.brand} post={p} /></span>}
+          {!faded && visualOf(ws.brand, p) === "design" && <span aria-hidden className={`shrink-0 overflow-hidden rounded-[4px] shadow-[0_1px_4px_rgb(0_0_0/0.25)] ${wide ? "w-14" : "w-10"}`}><PostVisual ws={ws} post={p} /></span>}
         </span>
       </Link>
     );
@@ -100,7 +101,7 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
           </div>
           <div aria-hidden className="pointer-events-none absolute right-10 top-[120px] hidden h-full w-[470px] xl:block">
             {visuals.map((p, i) => (
-              <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual brand={ws.brand} post={p} /></div>
+              <div key={p.id} className="absolute w-[228px] shadow-paper" style={{ left: i * 122, top: [46, 0, 62][i], rotate: `${[-8, 2, 9][i]}deg`, zIndex: [1, 3, 2][i] }}><PostVisual ws={ws} post={p} /></div>
             ))}
           </div>
         </div>

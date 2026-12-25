@@ -4,6 +4,7 @@ import type { PDFFont, PDFPage, RGB } from "pdf-lib";
 import { dayMonth, dayNumber, longDate, weekdayIndex } from "./dates";
 import { slideJpg, videoFrameJpg } from "./export-media";
 import { FORMAT_LABEL, WEEKDAYS } from "./options";
+import { visualOf } from "./prompt";
 import { brandFor, designOf, scriptOf, slidesOf } from "./slides";
 import { contentOf } from "./store";
 import type { PlanPost, Workspace } from "./types";
@@ -138,9 +139,10 @@ export async function captionsPdf(ws: Workspace, posts: PlanPost[], title: [stri
     // Side column: the design, then the hooks that weren't picked.
     let sy = H - 54;
     const art =
-      p.format === "image" ? await slideJpg(brandFor(ws.brand, p), [designOf(p)], 0) :
-      p.format === "carousel" && c.slides ? await slideJpg(brandFor(ws.brand, p), slidesOf(p), 0) :
-      p.format === "video" && c.script ? await videoFrameJpg({ brand: ws.brand, hook: p.hook, script: scriptOf(p), music: false, voice: null }) : null;
+      visualOf(ws.brand, p) !== "design" ? null :
+      p.format === "image" ? await slideJpg(brandFor(ws, p), [designOf(p)], 0) :
+      p.format === "carousel" && c.slides ? await slideJpg(brandFor(ws, p), slidesOf(p), 0) :
+      p.format === "video" && c.script ? await videoFrameJpg({ brand: brandFor(ws, p), hook: p.hook, script: scriptOf(p), music: false, voice: null }) : null;
     if (art) {
       const h = SIDE_W * 1.25;
       page.drawImage(await pdf.embedJpg(await art.arrayBuffer()), { x: SIDE_X, y: sy - h, width: SIDE_W, height: h });

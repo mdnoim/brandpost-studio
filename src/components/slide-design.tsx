@@ -67,7 +67,10 @@ export function SlideDesign({ brand, slides, index = 0, preview = false }: { bra
   const slot = (picture || preview) && (s.layout === "cover" || single) && hero ? (look.photo ?? "none") : "none";
   const beside = slot === "left" || slot === "right";
   const stacked = slot === "top" || slot === "bottom" || slot === "circle";
-  const shape = slot === "none" || slot === "circle" ? (look.shape ?? "none") : "none";
+  // With no photo to show, a plain shape holds its place, so the design is never just text on a color.
+  const wanted = look.photo ?? "none";
+  const stand = wanted === "none" || wanted === "full" ? "none" : wanted === "circle" ? "circle" : "block";
+  const shape = slot === "none" || slot === "circle" ? (look.shape && look.shape !== "none" ? look.shape : slot === "none" ? stand : "none") : "none";
   // A shape in the bottom corner takes the place of the page number, so the two never overlap.
   const place = stacked || (hero && shape !== "none" && look.place === "middle") ? "top" : look.place;
   const boxed = Boolean(look.card) && hero && !beside && !stacked;

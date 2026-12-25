@@ -26,6 +26,7 @@ export const FIELD: Record<BrandKey, { label: string; hint?: string }> = {
   examples: { label: "Posts you like (optional)", hint: "Paste up to three, yours or someone else’s. They guide the style and are never copied." },
   look: { label: "Design style", hint: "Bring a design you like, or start with one of ours. You can change it any time." },
   reference: { label: "Reference" },
+  visual: { label: "With the words" },
   photo: { label: "Design photo" },
   colors: { label: "Brand colors", hint: "Used on every post, carousel and video design." },
   font: { label: "Heading font", hint: "The one your designs will speak in. Search every font on Google Fonts." },
@@ -126,6 +127,7 @@ export function BrandField({ field, brand: b, error, big = false, onChange, onCo
       return <Inspiration a11y={a11y} brand={b} big={big} onChange={onChange} />;
     case "reference":
     case "photo":
+    case "visual":
       return null;
     case "headshot":
       return <Headshot b={b} big={big} onChange={onChange} />;

@@ -54,6 +54,14 @@ export interface Look {
   /** Words sit on a plain card. */
   card?: boolean;
 }
+/** One post from a profile, read as a style. */
+export interface PostStyle {
+  image: string;
+  look: Look;
+  colors: BrandColors;
+  font?: FontId | null;
+}
+
 /** The pin or image the user picked. Only its style is used, never its content. */
 export interface Reference {
   /** A small copy, kept in this browser */
@@ -67,6 +75,21 @@ export interface Reference {
   font?: FontId | null;
   /** True when Claude read it. Otherwise the browser did, which sees less. */
   close?: boolean;
+  /** Several styles, taken from a profile page or several pictures. Posts take turns using them. */
+  set?: PostStyle[] | null;
+  /** With a set, designs keep the brand's colors and only borrow the layouts. */
+  keepColors?: boolean;
+}
+
+/** What goes with a post: a design made here, a prompt for another tool, or only the words. */
+export type VisualKind = "design" | "prompt" | "none";
+/** What someone wants to see. Anything left empty is taken from the post. */
+export interface PromptBrief {
+  idea: string;
+  show: string;
+  mood: string;
+  /** Words on the picture. Null when not answered. */
+  words: boolean | null;
 }
 
 export interface Brand {
@@ -93,6 +116,8 @@ export interface Brand {
   /** The user's photo for designs that have a place for one. The headshot is used without it. */
   photo?: string | null;
   reference?: Reference | null;
+  /** For every post that hasn't its own choice. Left out, posts get designs. */
+  visual?: VisualKind;
 }
 
 export interface PillarIdea {
@@ -171,6 +196,11 @@ export interface PlanPost {
   video?: VideoSettings;
   /** A photo for this post only. */
   photo?: string | null;
+  visual?: VisualKind;
+  brief?: PromptBrief;
+  prompt?: string | null;
+  /** Which style of the set this post uses. Left out, posts take turns. */
+  style?: number | null;
   /** Fields the user changed by hand. Regeneration must never overwrite these. */
   edited: EditableField[];
 }
