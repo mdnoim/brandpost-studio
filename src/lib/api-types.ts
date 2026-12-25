@@ -1,8 +1,9 @@
 import { z } from "zod";
+import type { LookResult } from "./look-schema";
 import { AIMS, AUDIENCES, FORMATS, PARTS, ROLES, TONES, type PostContent } from "./types";
 import { isIsoDate } from "./dates";
 
-/** What the browser may send. The headshot, colors and fonts never leave the browser. */
+/** What the browser may send. The headshot, design photos, colors and fonts never leave the browser. */
 const short = z.string().max(300);
 const brand = z.object({
   role: z.enum(ROLES),
@@ -20,6 +21,8 @@ const brand = z.object({
 const pillar = z.object({ id: z.string().max(20), name: z.string().max(80), description: z.string().max(300) });
 
 export const aiRequest = z.discriminatedUnion("task", [
+  /** The picture someone chose as inspiration: a small JPEG, base64. */
+  z.object({ task: z.literal("look"), image: z.string().max(400_000).regex(/^[A-Za-z0-9+/]+=*$/) }),
   z.object({ task: z.literal("strategy"), brand }),
   z.object({
     task: z.literal("plan"),
@@ -55,6 +58,14 @@ export const aiRequest = z.discriminatedUnion("task", [
 ]);
 export type AiRequest = z.infer<typeof aiRequest>;
 export type AiBrand = z.infer<typeof brand>;
+
+/** What each task gives back. */
+export interface AiResults {
+  look: LookResult;
+  strategy: StrategyResult;
+  plan: PlanResult;
+  content: ContentResult;
+}
 
 export interface StrategyResult {
   pillars: { name: string; description: string }[];

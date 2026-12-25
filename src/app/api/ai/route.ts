@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse, type NextRequest } from "next/server";
-import { AiOutputError, writeContent, writePlan, writeStrategy } from "@/lib/ai";
+import { AiOutputError, readLook, writeContent, writePlan, writeStrategy } from "@/lib/ai";
 import { aiRequest, type AiErrorBody } from "@/lib/api-types";
 import { allowance, reserve } from "@/lib/demo-limit";
 
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (site && site !== "same-origin") return fail(403, { error: "bad_request", message: "This request didn’t come from the app." });
 
   const raw = await req.text();
-  if (raw.length > 100_000) return fail(413, { error: "bad_request", message: "That’s too much text for one request." });
+  if (raw.length > (raw.startsWith('{"task":"look"') ? 410_000 : 100_000)) return fail(413, { error: "bad_request", message: "That’s too much text for one request." });
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const data = parsed.data;
-    const result = data.task === "strategy" ? await writeStrategy(data) : data.task === "content" ? await writeContent(data) : await writePlan(data);
+    const result = data.task === "look" ? await readLook(data) : data.task === "strategy" ? await writeStrategy(data) : data.task === "content" ? await writeContent(data) : await writePlan(data);
     return slot.charge(NextResponse.json(result));
   } catch (e) {
     const failed = fail(502, { error: "ai_failed", message: "The AI didn’t return a usable answer. Nothing was changed. Try again." });

@@ -24,3 +24,18 @@ export async function prepareHeadshot(file: File): Promise<string> {
   bmp.close();
   return canvas.toDataURL("image/jpeg", 0.88);
 }
+
+/** Shrinks a photo for use inside designs. It keeps its shape and stays in this browser. */
+export async function preparePhoto(file: File): Promise<string> {
+  const bmp = await openImage(file);
+  const k = Math.min(1, 1350 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * k);
+  canvas.height = Math.round(bmp.height * k);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  return canvas.toDataURL("image/jpeg", 0.84);
+}

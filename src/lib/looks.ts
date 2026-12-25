@@ -11,11 +11,15 @@ export const LOOKS: (Look & { name: string; note: string; colors: BrandColors })
   { id: "dot", name: "One dot", note: "A single round mark", align: "left", place: "bottom", mark: "dot", weight: 600, caps: false, on: "background", colors: { main: "#1B1B1B", accent: "#2F6F5E", background: "#F1EDE4" } },
   { id: "band", name: "Color band", note: "Your name on a stripe", align: "left", place: "top", mark: "band", weight: 700, caps: false, on: "background", colors: { main: "#243B53", accent: "#E07A5F", background: "#FFFFFF" } },
   { id: "editorial", name: "Editorial", note: "Light type, room to breathe", align: "left", place: "middle", mark: "line", weight: 400, caps: false, on: "main", colors: { main: "#22262B", accent: "#E5533D", background: "#F1F1EF" } },
+  { id: "photo", name: "Full photo", note: "Your photo, words on top", align: "left", place: "bottom", mark: "none", weight: 700, caps: false, on: "main", photo: "full", colors: { main: "#17201C", accent: "#D9F26B", background: "#F2F4EF" } },
+  { id: "split", name: "Photo on top", note: "Photo above, words below", align: "left", place: "top", mark: "none", weight: 700, caps: false, on: "background", photo: "top", highlight: "color", colors: { main: "#2B2A6B", accent: "#E4572E", background: "#F6F1E7" } },
+  { id: "portrait", name: "Round portrait", note: "You, in a circle", align: "center", place: "top", mark: "none", weight: 600, caps: false, on: "main", photo: "circle", colors: { main: "#7A2E3A", accent: "#F3C9A8", background: "#FAF3EC" } },
+  { id: "arch", name: "Arch", note: "One big soft shape", align: "left", place: "top", mark: "none", weight: 600, caps: false, on: "background", shape: "arch", shapeSide: "right", highlight: "underline", colors: { main: "#264653", accent: "#E9A23B", background: "#FBF5EA" } },
 ];
 
 export const lookNamed = (id: string): Look => {
-  const { align, place, mark, weight, caps, on, id: found } = LOOKS.find((l) => l.id === id) ?? LOOKS[0];
-  return { id: found, align, place, mark, weight, caps, on };
+  const found = LOOKS.find((l) => l.id === id) ?? LOOKS[0];
+  return Object.fromEntries(Object.entries(found).filter(([k]) => !["name", "note", "colors"].includes(k))) as unknown as Look;
 };
 export const lookOf = (b: Pick<Brand, "look">): Look => b.look ?? LOOKS[0];
 

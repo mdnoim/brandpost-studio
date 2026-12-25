@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { curly } from "@/lib/typography";
 import type { Brand, PlanPost } from "@/lib/types";
-import { designOf, slidesOf } from "@/lib/slides";
+import { brandFor, designOf, slidesOf } from "@/lib/slides";
 import { SlideDesign } from "../slide-design";
 import { Portrait } from "../ui";
 
 /** The design that goes with a post, in the user's own brand. Text posts have none, carousels show their cover. */
-export function PostVisual({ brand, post }: { brand: Brand; post: PlanPost }) {
+export function PostVisual({ brand: own, post }: { brand: Brand; post: PlanPost }) {
+  const brand = brandFor(own, post);
   if (post.format === "text") return null;
   if (post.format === "carousel") return <SlideDesign brand={brand} slides={slidesOf(post)} />;
   if (post.format === "image") return <SlideDesign brand={brand} slides={[designOf(post)]} />;
@@ -23,7 +24,8 @@ export function PostVisual({ brand, post }: { brand: Brand; post: PlanPost }) {
 }
 
 /** Every slide, side by side, scrolled the way readers swipe. */
-export function SwipeSlides({ brand, post }: { brand: Brand; post: PlanPost }) {
+export function SwipeSlides({ brand: own, post }: { brand: Brand; post: PlanPost }) {
+  const brand = brandFor(own, post);
   const slides = slidesOf(post);
   return (
     <div tabIndex={0} role="group" aria-label={`Carousel, ${slides.length} slides`} className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto bg-[#e9ecf4]">

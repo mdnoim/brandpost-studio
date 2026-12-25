@@ -137,6 +137,10 @@ export const actions = {
   editPost(id: string, postId: string, change: Partial<Pick<PlanPost, "hook" | "angle" | "pillarId" | "format" | "date" | "video">>) {
     changePosts(id, (p) => (p.id === postId ? touch({ ...withHook(p, change.hook), ...change }, Object.keys(change) as PlanPost["edited"]) : p));
   },
+  /** Kept apart from edited fields, so rewriting still works on the rest of the post. */
+  setPostPhoto(id: string, postId: string, photo: string | null) {
+    changePosts(id, (p) => (p.id === postId ? { ...p, photo } : p));
+  },
   editContent(id: string, postId: string, change: Partial<Omit<PostContent, "hooks">>) {
     changePosts(id, (p) => (p.id === postId ? touch({ ...p, content: { ...contentOf(p), ...change } }, Object.keys(change) as PlanPost["edited"]) : p));
   },

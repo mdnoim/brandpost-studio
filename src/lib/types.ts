@@ -24,6 +24,11 @@ export interface BrandColors {
   background: string;
 }
 
+export const PHOTO_SLOTS = ["none", "full", "top", "bottom", "left", "right", "circle"] as const;
+export const SHAPES = ["none", "circle", "ring", "arch", "block"] as const;
+export const TYPE_SIZES = ["small", "medium", "large"] as const;
+export const HIGHLIGHTS = ["none", "color", "box", "underline"] as const;
+
 /** How the designs are put together. Colors and font stay the brand's own. */
 export interface Look {
   /** A built-in look, or "reference" when it was read from the user's own inspiration. */
@@ -36,6 +41,18 @@ export interface Look {
   caps: boolean;
   /** Background of covers and single images. */
   on: keyof BrandColors;
+  /** Where the user's own photo goes on covers and single images. */
+  photo?: (typeof PHOTO_SLOTS)[number];
+  shape?: (typeof SHAPES)[number];
+  /** Which side the shape sits on. It always keeps clear of the words. */
+  shapeSide?: "left" | "right";
+  size?: (typeof TYPE_SIZES)[number];
+  /** Heading color, used wherever it can be read. */
+  ink?: string | null;
+  /** How the last word of a heading stands out. */
+  highlight?: (typeof HIGHLIGHTS)[number];
+  /** Words sit on a plain card. */
+  card?: boolean;
 }
 /** The pin or image the user picked. Only its style is used, never its content. */
 export interface Reference {
@@ -45,7 +62,11 @@ export interface Reference {
   look: Look;
   colors: BrandColors;
   /** What the user had before, to go back to. */
-  own: { colors: BrandColors; look: Look | null };
+  own: { colors: BrandColors; look: Look | null; font?: FontId };
+  /** The font the image was read as using, if that was possible. */
+  font?: FontId | null;
+  /** True when Claude read it. Otherwise the browser did, which sees less. */
+  close?: boolean;
 }
 
 export interface Brand {
@@ -69,6 +90,8 @@ export interface Brand {
   examples: [string, string, string];
   /** Left out until the user picks one. */
   look?: Look | null;
+  /** The user's photo for designs that have a place for one. The headshot is used without it. */
+  photo?: string | null;
   reference?: Reference | null;
 }
 
@@ -146,6 +169,8 @@ export interface PlanPost {
   angle: string;
   content?: PostContent;
   video?: VideoSettings;
+  /** A photo for this post only. */
+  photo?: string | null;
   /** Fields the user changed by hand. Regeneration must never overwrite these. */
   edited: EditableField[];
 }

@@ -4,7 +4,7 @@ import { dayMonth, longDate, weekdayIndex } from "./dates";
 import { CannotMakeVideo, canMakeVideo, carouselPdf, slidePng, videoMp4 } from "./export-media";
 import { FORMAT_LABEL, WEEKDAYS } from "./options";
 import { hasPlaceholder } from "./rules";
-import { designOf, scriptOf, slidesOf } from "./slides";
+import { brandFor, designOf, scriptOf, slidesOf } from "./slides";
 import { contentOf } from "./store";
 import type { Brand, PlanPost, Workspace } from "./types";
 import { VIDEO_SIZES } from "./video-timing";
@@ -32,7 +32,7 @@ const hasScript = (p: PlanPost) => Boolean(p.content?.script?.points.every((x) =
 
 /** Changes when the post or the look changes, so "Exported" never describes an old version. */
 export function fingerprint(brand: Brand, p: PlanPost) {
-  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.look, brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
+  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.look, brand.photo?.slice(-60), p.photo?.slice(-60), brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return `${h.toString(36)}-${text.length}`;
@@ -92,13 +92,13 @@ export async function designsZip(ws: Workspace, posts: PlanPost[], videos: boole
     const dir = `${p.date}-${p.format}/`;
     const c = contentOf(p);
     files[`${dir}post.txt`] = strToU8([longDate(p.date), fullPost(p), c.firstComment.trim() && `FIRST COMMENT${NL}${c.firstComment.trim()}`].filter(Boolean).join("\n\n").replace(/\r?\n/g, NL));
-    if (p.format === "image") files[`${dir}design.png`] = await bytes(await slidePng(brand, [designOf(p)], 0));
+    if (p.format === "image") files[`${dir}design.png`] = await bytes(await slidePng(brandFor(brand, p), [designOf(p)], 0));
     if (p.format === "carousel") {
       const slides = slidesOf(p);
-      files[`${dir}carousel.pdf`] = await bytes(await carouselPdf(brand, slides, p.hook, (d) => step((d / slides.length) * 0.6)));
+      files[`${dir}carousel.pdf`] = await bytes(await carouselPdf(brandFor(brand, p), slides, p.hook, (d) => step((d / slides.length) * 0.6)));
       for (let i = 0; i < slides.length; i++) {
         signal.throwIfAborted();
-        files[`${dir}slide-${i + 1}.png`] = await bytes(await slidePng(brand, slides, i));
+        files[`${dir}slide-${i + 1}.png`] = await bytes(await slidePng(brandFor(brand, p), slides, i));
       }
     }
     if (p.format === "video") {

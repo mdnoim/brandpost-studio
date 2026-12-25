@@ -3,12 +3,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { carouselPdf, download, slidePng } from "@/lib/export-media";
 import { MAX_SLIDES, MIN_SLIDES, hasPlaceholder, textProblems } from "@/lib/rules";
-import { BODY_HINT, LAYOUT_LABEL, designOf, lines, slidesOf, slug, surfaceOf } from "@/lib/slides";
+import { BODY_HINT, brandFor, LAYOUT_LABEL, designOf, lines, slidesOf, slug, surfaceOf } from "@/lib/slides";
+import { lookOf } from "@/lib/looks";
 import { actions } from "@/lib/store";
 import { IMAGE_LAYOUTS, SLIDE_LAYOUTS, type PlanPost, type Slide, type Surface, type Workspace } from "@/lib/types";
 import { useRewrite } from "@/lib/use-rewrite";
 import { Arrow } from "../editorial/kit";
 import { RewritePart, WriteStatus } from "../editorial/rewrite";
+import { PhotoButton } from "../photo-button";
 import { SlideDesign } from "../slide-design";
 import { Button } from "../ui";
 import { EditorLayout, Section, smallButton } from "./editor";
@@ -17,7 +19,7 @@ const SURFACE_NAME: Record<Surface, string> = { main: "Main", accent: "Accent", 
 
 /** Edits a carousel, or the single design of an image post. */
 export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
-  const { brand } = ws;
+  const brand = brandFor(ws.brand, post);
   const many = post.format === "carousel";
   const slides = many ? slidesOf(post) : [designOf(post)];
   const [picked, setPicked] = useState(0);
@@ -64,6 +66,7 @@ export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
     setJob(null);
   }
 
+  const usesPhoto = (lookOf(brand).photo ?? "none") !== "none";
   const items = lines(slide.body).length;
   const notes = [
     ...(slides.some((s) => hasPlaceholder(`${s.title} ${s.body}`)) ? ["Swap the parts in [brackets] for your own before you post."] : []),
@@ -150,6 +153,12 @@ export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
               </label>
             ))}
           </div>
+        </Section>
+      )}
+
+      {usesPhoto && (
+        <Section title="Photo">
+          <PhotoButton photo={post.photo ?? null} fallback={ws.brand.photo ? "This design uses your brand photo." : "This design uses your headshot."} onChange={(photo) => actions.setPostPhoto(ws.id, post.id, photo)} />
         </Section>
       )}
 

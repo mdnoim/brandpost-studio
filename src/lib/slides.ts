@@ -41,6 +41,9 @@ export function pointNumber(slides: Slide[], i: number): { number: string; title
   return { number: String(slides.slice(0, i + 1).filter((x) => x.layout === "point").length), title: s.title };
 }
 
+/** The brand as one post uses it: a photo picked for the post comes before the brand's own. */
+export const brandFor = (brand: Brand, p: PlanPost): Brand => (p.photo ? { ...brand, photo: p.photo } : brand);
+
 const blank = (layout: SlideLayout, title: string, body = ""): Slide => ({ layout, title, body });
 
 export function slidesOf(p: PlanPost): Slide[] {

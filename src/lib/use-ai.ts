@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AiErrorBody, AiRequest, Allowance, ContentResult, PlanResult, StrategyResult } from "./api-types";
+import type { AiErrorBody, AiBrand, AiRequest, AiResults, Allowance } from "./api-types";
 import type { Brand } from "./types";
-
-type ResultOf<T extends AiRequest["task"]> = T extends "strategy" ? StrategyResult : T extends "content" ? ContentResult : PlanResult;
 
 /** Sends one AI task and tracks its state. Resolves to null when it fails. */
 export function useAi() {
@@ -13,7 +11,7 @@ export function useAi() {
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
-  const run = useCallback(async <R extends AiRequest>(body: R): Promise<ResultOf<R["task"]> | null> => {
+  const run = useCallback(async <R extends AiRequest>(body: R): Promise<AiResults[R["task"]] | null> => {
     abort.current?.abort();
     const ctl = (abort.current = new AbortController());
     setBusy(true);
@@ -26,7 +24,7 @@ export function useAi() {
         signal: ctl.signal,
       });
       const data = await res.json().catch(() => null);
-      if (res.ok && data) return data as ResultOf<R["task"]>;
+      if (res.ok && data) return data as AiResults[R["task"]];
       setError(data?.error ? (data as AiErrorBody) : { error: "ai_failed", message: "Something went wrong. Nothing was changed. Try again." });
     } catch {
       if (!ctl.signal.aborted) setError({ error: "offline", message: "You seem to be offline. Your work is saved. Try again once you’re connected." });
@@ -53,7 +51,7 @@ export function useAllowance() {
 }
 
 /** Only the words go to the server. Photo, colors and fonts stay here. */
-export function aiBrand(b: Brand): AiRequest["brand"] {
+export function aiBrand(b: Brand): AiBrand {
   const { role, name, headline, industry, audiences, audienceNote, aim, offer, tone, words, examples } = b;
   return { role: role ?? "other", name, headline, industry, audiences, audienceNote, aim: aim ?? "authority", offer, tone: tone ?? "direct", words: [...words], examples: [...examples] };
 }
