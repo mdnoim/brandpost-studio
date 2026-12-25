@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse, type NextRequest } from "next/server";
-import { AiOutputError, readLook, readLooks, writeContent, writePlan, writePrompt, writeStrategy } from "@/lib/ai";
+import { AiOutputError, drawPost, readLook, readLooks, writeContent, writePlan, writePrompt, writeStrategy } from "@/lib/ai";
 import { aiRequest, type AiErrorBody } from "@/lib/api-types";
 import { allowance, reserve } from "@/lib/demo-limit";
 
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (site && site !== "same-origin") return fail(403, { error: "bad_request", message: "This request didn’t come from the app." });
 
   const raw = await req.text();
-  if (raw.length > (/^\{"task":"looks?"/.test(raw) ? 410_000 : 100_000)) return fail(413, { error: "bad_request", message: "That’s too much text for one request." });
+  if (raw.length > (/^\{"task":"draw"/.test(raw) ? 900_000 : /^\{"task":"looks?"/.test(raw) ? 410_000 : 100_000)) return fail(413, { error: "bad_request", message: "That’s too much text for one request." });
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const data = parsed.data;
-    const result = data.task === "look" ? await readLook(data) : data.task === "prompt" ? await writePrompt(data) : data.task === "looks" ? await readLooks(data) : data.task === "strategy" ? await writeStrategy(data) : data.task === "content" ? await writeContent(data) : await writePlan(data);
+    const result = data.task === "draw" ? await drawPost(data) : data.task === "look" ? await readLook(data) : data.task === "prompt" ? await writePrompt(data) : data.task === "looks" ? await readLooks(data) : data.task === "strategy" ? await writeStrategy(data) : data.task === "content" ? await writeContent(data) : await writePlan(data);
     return slot.charge(NextResponse.json(result));
   } catch (e) {
     const failed = fail(502, { error: "ai_failed", message: "The AI didn’t return a usable answer. Nothing was changed. Try again." });

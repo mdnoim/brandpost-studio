@@ -18,6 +18,7 @@ const brand = z.object({
   words: z.array(z.string().max(40)).length(3),
   examples: z.array(z.string().max(3000)).length(3),
 });
+const jpeg = z.string().max(400_000).regex(/^[A-Za-z0-9+/]+=*$/);
 const pillar = z.object({ id: z.string().max(20), name: z.string().max(80), description: z.string().max(300) });
 
 export const aiRequest = z.discriminatedUnion("task", [
@@ -27,6 +28,24 @@ export const aiRequest = z.discriminatedUnion("task", [
   z.object({ task: z.literal("looks"), count: z.number().int().min(2).max(12), image: z.string().max(400_000).regex(/^[A-Za-z0-9+/]+=*$/) }),
   /** A picture prompt to fit more closely to its post. */
   z.object({ task: z.literal("prompt"), hook: short, angle: z.string().max(400), caption: z.string().max(3000), idea: z.string().max(600), draft: z.string().max(5000) }),
+  /** One post's design, drawn after a sample. */
+  z.object({
+    task: z.literal("draw"),
+    image: jpeg,
+    /** How the current drawing looks, when it is being changed. */
+    now: jpeg.nullable(),
+    current: z.string().max(60_000),
+    change: z.string().max(600),
+    format: z.enum(["image", "carousel"]),
+    slides: z.array(z.object({ layout: z.string().max(20), title: z.string().max(300), body: z.string().max(600) })).min(1).max(12),
+    hook: short,
+    pillar: z.string().max(100),
+    name: short,
+    headline: short,
+    photo: z.boolean(),
+    /** The brand's own colors, when they should be used in place of the sample's. */
+    colors: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).max(3),
+  }),
   z.object({ task: z.literal("strategy"), brand }),
   z.object({
     task: z.literal("plan"),
@@ -68,9 +87,18 @@ export interface AiResults {
   look: LookResult;
   looks: { looks: LookResult[] };
   prompt: { prompt: string };
+  draw: DrawResult;
   strategy: StrategyResult;
   plan: PlanResult;
   content: ContentResult;
+}
+
+/** Font names are Google Fonts families. */
+export interface DrawResult {
+  fonts: { heading: string; body: string; accent: string | null };
+  cover: string;
+  inside: string | null;
+  end: string | null;
 }
 
 export interface StrategyResult {

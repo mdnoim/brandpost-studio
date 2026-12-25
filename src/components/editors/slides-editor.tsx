@@ -10,6 +10,7 @@ import { IMAGE_LAYOUTS, SLIDE_LAYOUTS, type PlanPost, type Slide, type Surface, 
 import { useRewrite } from "@/lib/use-rewrite";
 import { Arrow } from "../editorial/kit";
 import { RewritePart, WriteStatus } from "../editorial/rewrite";
+import { DrawPost } from "../editorial/draw";
 import { PhotoButton } from "../photo-button";
 import { SlideDesign } from "../slide-design";
 import { Button } from "../ui";
@@ -67,7 +68,7 @@ export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
   }
 
   const styles = stylesOf(ws.brand);
-  const usesPhoto = (lookOf(brand).photo ?? "none") !== "none";
+  const usesPhoto = brand.art ? Object.values(brand.art).some((h) => typeof h === "string" && h.includes("data-photo")) : (lookOf(brand).photo ?? "none") !== "none";
   const items = lines(slide.body).length;
   const notes = [
     ...(slides.some((s) => hasPlaceholder(`${s.title} ${s.body}`)) ? ["Swap the parts in [brackets] for your own before you post."] : []),
@@ -130,21 +131,23 @@ export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
         </div>
       </Section>
 
-      <Section title="Layout">
+      <DrawPost ws={ws} post={post} />
+
+      {!brand.art && <Section title="Layout">
         <div role="radiogroup" aria-label="Layout" className={`grid grid-cols-3 gap-3 ${many ? "sm:grid-cols-6" : "sm:grid-cols-5"}`}>
           {(many ? SLIDE_LAYOUTS : IMAGE_LAYOUTS).map((l) => (
             <label key={l} className="group block">
               <input type="radio" name="layout" value={l} checked={slide.layout === l} onChange={() => change({ layout: l, on: undefined })} className="peer sr-only" />
               <span aria-hidden className="block overflow-hidden rounded-[8px] border border-hair peer-checked:border-black peer-checked:ring-2 peer-checked:ring-brand group-hover:border-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-black">
-                <SlideDesign brand={brand} slides={slides.map((s, i) => (i === at ? { ...s, layout: l, on: slide.layout === l ? s.on : undefined } : s))} index={at} />
+                <SlideDesign brand={{ ...brand, art: null }} slides={slides.map((s, i) => (i === at ? { ...s, layout: l, on: slide.layout === l ? s.on : undefined } : s))} index={at} />
               </span>
               <span className={`mt-1.5 block text-[13px] leading-tight ${slide.layout === l ? "font-semibold" : "text-quiet"}`}>{LAYOUT_LABEL[l]}</span>
             </label>
           ))}
         </div>
-      </Section>
+      </Section>}
 
-      {slide.layout !== "contrast" && (
+      {!brand.art && slide.layout !== "contrast" && (
         <Section title="Background">
           <div role="radiogroup" aria-label="Background" className="flex flex-wrap gap-2">
             {(["main", "accent", "background"] as const).map((x) => (
@@ -161,8 +164,8 @@ export function SlidesEditor({ ws, post }: { ws: Workspace; post: PlanPost }) {
         <Section title="Style" action={post.style != null && <button type="button" className={smallButton} onClick={() => actions.setPostStyle(ws.id, post.id, null)}>Take turns again</button>}>
           <div role="group" aria-label="Style" className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
             {styles.map((_, i) => (
-              <button key={i} type="button" aria-label={`Style ${i + 1}`} aria-pressed={styleAt(ws, post) === i} onClick={() => actions.setPostStyle(ws.id, post.id, i)} className={`overflow-hidden rounded-[8px] border border-hair ring-offset-2 ${styleAt(ws, post) === i ? "ring-3 ring-brand" : "hover:border-black"}`}>
-                <SlideDesign brand={brandFor(ws, { ...post, style: i })} slides={slides} index={0} preview />
+              <button key={i} type="button" aria-label={`Style ${i + 1}`} aria-pressed={!post.art && styleAt(ws, post) === i} onClick={() => actions.setPostStyle(ws.id, post.id, i)} className={`overflow-hidden rounded-[8px] border border-hair ring-offset-2 ${!post.art && styleAt(ws, post) === i ? "ring-3 ring-brand" : "hover:border-black"}`}>
+                <SlideDesign brand={brandFor(ws, { ...post, style: i, art: null })} slides={slides} index={0} preview />
               </button>
             ))}
           </div>

@@ -47,6 +47,8 @@ A design style (`src/lib/looks.ts`) sets where words sit and one small detail. P
 
 Several pictures, or one screenshot of an Instagram page, give a set of styles. `src/lib/grid.ts` finds the posts in the screenshot, each is read as its own style, and the posts in the plan take turns with them (`brandFor` in `src/lib/slides.ts`).
 
+Claude can also draw a full design for a post after its sample (`drawPost` in `src/lib/ai.ts`). It answers with HTML, which is never inserted into the page: `src/lib/art.ts` reads it into a small tree of allowed tags and styles, and `src/components/art-design.tsx` draws that with the post’s current words. Words that aren’t in the post are taken out.
+
 A post can also go without a design, or with a prompt for another image or video tool. `src/lib/prompt.ts` writes the prompt from the post, the brand’s style and what the person asks for. When AI is on, Claude fits it closer to the post.
 
 ## Where things are

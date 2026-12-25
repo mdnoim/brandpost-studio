@@ -55,9 +55,9 @@ export function styleAt(ws: Pick<Workspace, "brand" | "plan">, p: PlanPost): num
 export function brandFor(ws: Pick<Workspace, "brand" | "plan">, p: PlanPost): Brand {
   const brand = p.photo ? { ...ws.brand, photo: p.photo } : ws.brand;
   const s = stylesOf(brand)?.[styleAt(ws, p)];
-  if (!s) return brand;
+  if (!s) return p.art ? { ...brand, art: p.art } : brand;
   // A heading color belongs to the colors it was read with.
-  return { ...brand, look: brand.reference?.keepColors ? { ...s.look, ink: null } : s.look, colors: brand.reference?.keepColors ? brand.colors : s.colors, font: s.font ?? brand.font };
+  return { ...brand, art: p.art ?? null, look: brand.reference?.keepColors ? { ...s.look, ink: null } : s.look, colors: brand.reference?.keepColors ? brand.colors : s.colors, font: s.font ?? brand.font };
 }
 
 const blank = (layout: SlideLayout, title: string, body = ""): Slide => ({ layout, title, body });

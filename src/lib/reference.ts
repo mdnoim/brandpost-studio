@@ -209,7 +209,7 @@ function readStyle(bmp: ImageBitmap): { style: PostStyle; jpeg: string } {
   // The shape is drawn in the accent, so the accent takes its color.
   if (color && on === "background") colors.accent = hex(color);
   const look: Look = { id: "reference", ...words, mark: "none", weight: 700, caps: false, on: full ? "main" : on, photo: photo.slot, shape, shapeSide: side, card };
-  const image = draw(420).canvas.toDataURL("image/jpeg", 0.8);
+  const image = draw(760).canvas.toDataURL("image/jpeg", 0.82);
   const jpeg = draw(900).canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
   return { style: { image, look, colors }, jpeg };
 }

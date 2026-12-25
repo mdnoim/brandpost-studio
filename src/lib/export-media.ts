@@ -12,16 +12,17 @@ const H = 1350;
 
 /** The text is passed on, so letters outside Latin are fetched before anything is drawn. */
 async function loadFonts(brand: Brand, text: unknown) {
-  await ensureFont(brand.font);
-  const { heading, body } = fontOf(brand.font);
+  const ids = [brand.font, ...(brand.art ? Object.values(brand.art.fonts) : [])].filter((f) => f !== null);
+  await Promise.all(ids.map(ensureFont));
+  const faces = [...new Set(ids.flatMap((f) => [fontOf(f).heading, fontOf(f).body]))];
   const sample = `Aa’é${brand.name}${brand.headline}${typeof text === "string" ? text : JSON.stringify(text)}`;
-  await Promise.all([heading, body].flatMap((f) => [400, 600, 700].map((w) => document.fonts.load(`${w} 40px ${f}`, sample))));
+  await Promise.all(faces.flatMap((f) => [400, 600, 700].map((w) => document.fonts.load(`${w} 40px ${f}`, sample))));
 }
 
 async function drawSlide(brand: Brand, slides: Slide[], index: number, scale: number) {
-  const [{ renderStillOnWeb }, { SlideDesign }] = await Promise.all([import("@remotion/web-renderer"), import("@/components/slide-design")]);
+  const [{ renderStillOnWeb }, { SlideStill }] = await Promise.all([import("@remotion/web-renderer"), import("@/components/slide-still")]);
   return renderStillOnWeb({
-    composition: { id: "slide", component: SlideDesign as unknown as ComponentType<Record<string, unknown>>, width: W, height: H, fps: FPS, durationInFrames: 1 },
+    composition: { id: "slide", component: SlideStill as unknown as ComponentType<Record<string, unknown>>, width: W, height: H, fps: FPS, durationInFrames: 1 },
     inputProps: { brand, slides, index },
     frame: 0,
     scale,

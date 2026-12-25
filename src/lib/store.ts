@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { SAMPLES, buildSample } from "@/data/samples";
 import { ensureFont, onFontReady } from "./fonts";
 import { emptyBrand } from "./options";
-import type { Brand, Part, Plan, PlanPost, PostContent, Slide, Strategy, Workspace } from "./types";
+import type { Art, Brand, Part, Plan, PlanPost, PostContent, Slide, Strategy, Workspace } from "./types";
 
 /** Everything lives in this browser (IndexedDB, so headshots fit). Nothing is sent to a database. */
 const KEY = "brandpost-studio:v1";
@@ -30,7 +30,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let started = false;
 
 const emit = () => listeners.forEach((l) => l());
-const loadFonts = () => Object.values(state.workspaces).forEach((w) => [w.brand.font, ...(w.brand.reference?.set ?? []).map((s) => s.font)].forEach((f) => f && void ensureFont(f)));
+const loadFonts = () => Object.values(state.workspaces).forEach((w) => [w.brand.font, ...(w.brand.reference?.set ?? []).map((s) => s.font), ...(w.plan?.posts ?? []).flatMap((p) => (p.art ? Object.values(p.art.fonts) : []))].forEach((f) => f && void ensureFont(f)));
 
 async function flush() {
   if (!timer) return;
@@ -165,9 +165,14 @@ export const actions = {
   setPostVisual(id: string, postId: string, x: Pick<Partial<PlanPost>, "visual" | "brief" | "prompt">) {
     changePosts(id, (p) => (p.id === postId ? { ...p, ...x } : p));
   },
+  /** A design drawn by Claude. Null goes back to the simple one. */
+  setPostArt(id: string, postId: string, art: Art | null) {
+    changePosts(id, (p) => (p.id === postId ? { ...p, art } : p));
+    void flush();
+  },
   /** Null goes back to taking turns. */
   setPostStyle(id: string, postId: string, style: number | null) {
-    changePosts(id, (p) => (p.id === postId ? { ...p, style } : p));
+    changePosts(id, (p) => (p.id === postId ? { ...p, style, art: null } : p));
   },
   editContent(id: string, postId: string, change: Partial<Omit<PostContent, "hooks">>) {
     changePosts(id, (p) => (p.id === postId ? touch({ ...p, content: { ...contentOf(p), ...change } }, Object.keys(change) as PlanPost["edited"]) : p));

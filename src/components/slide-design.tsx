@@ -4,6 +4,7 @@ import { lookOf } from "@/lib/looks";
 import { lines, pointNumber, surfaceOf } from "@/lib/slides";
 import type { Brand, Look, Slide, Surface } from "@/lib/types";
 import { curly } from "@/lib/typography";
+import { ArtDesign } from "./art-design";
 import { Portrait } from "./ui";
 
 /**
@@ -51,6 +52,7 @@ function Shape({ kind, color, side, edge, small }: { kind: NonNullable<Look["sha
  * heading, and only the details the brand's look asks for.
  */
 export function SlideDesign({ brand, slides, index = 0, preview = false }: { brand: Brand; slides: Slide[]; index?: number; /** Shows where a photo goes when there isn’t one yet. Never used for downloads. */ preview?: boolean }) {
+  if (brand.art) return <ArtDesign art={brand.art} brand={brand} slides={slides} index={index} />;
   const s = slides[index];
   const look = lookOf(brand);
   const on = surfaceOf(slides, index, brand);

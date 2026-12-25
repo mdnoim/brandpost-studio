@@ -27,6 +27,7 @@ export const FIELD: Record<BrandKey, { label: string; hint?: string }> = {
   look: { label: "Design style", hint: "Bring a design you like, or start with one of ours. You can change it any time." },
   reference: { label: "Reference" },
   visual: { label: "With the words" },
+  art: { label: "Drawing" },
   photo: { label: "Design photo" },
   colors: { label: "Brand colors", hint: "Used on every post, carousel and video design." },
   font: { label: "Heading font", hint: "The one your designs will speak in. Search every font on Google Fonts." },
@@ -128,6 +129,7 @@ export function BrandField({ field, brand: b, error, big = false, onChange, onCo
     case "reference":
     case "photo":
     case "visual":
+    case "art":
       return null;
     case "headshot":
       return <Headshot b={b} big={big} onChange={onChange} />;

@@ -10,6 +10,7 @@ import { FORMATS, type Plan, type PlanPost, type Workspace } from "@/lib/types";
 import { curly } from "@/lib/typography";
 import { useRewrite } from "@/lib/use-rewrite";
 import { useWorkspace } from "@/lib/use-workspace";
+import { DrawMonth } from "./draw";
 import { visualOf } from "@/lib/prompt";
 import { Confirm } from "../ui";
 import { PostVisual } from "./feed-post";
@@ -108,6 +109,7 @@ function Month({ ws, plan }: { ws: Workspace; plan: Plan }) {
       </section>
 
       <div className="relative z-10 mx-auto -mt-16 max-w-[1440px] px-5 lg:-mt-20 lg:px-10">
+        <DrawMonth ws={ws} />
         <div className="hidden overflow-hidden rounded-panel border border-hair bg-white shadow-panel min-[1080px]:block">
           <div aria-hidden className="grid border-b border-hair text-[13px] font-medium text-quiet" style={{ gridTemplateColumns: columns }}>
             {WEEKDAYS.map((d, i) => <div key={d} className={`py-3.5 ${busy[i] ? "px-4" : "text-center"}`}>{busy[i] ? d : d.slice(0, 3)}</div>)}

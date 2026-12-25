@@ -92,6 +92,17 @@ export interface PromptBrief {
   words: boolean | null;
 }
 
+/** A design Claude drew for one post, as plain HTML. See art.ts for how it is read. */
+export interface Art {
+  cover: string;
+  /** Carousels: every slide between the first and the last. */
+  inside: string | null;
+  end: string | null;
+  fonts: { heading: FontId; body: FontId; accent: FontId | null };
+  /** Which sample it follows, to tell when the sample has changed. */
+  from: string;
+}
+
 export interface Brand {
   role: Role | null;
   name: string;
@@ -116,6 +127,8 @@ export interface Brand {
   /** The user's photo for designs that have a place for one. The headshot is used without it. */
   photo?: string | null;
   reference?: Reference | null;
+  /** Only set while one post is drawn. */
+  art?: Art | null;
   /** For every post that hasn't its own choice. Left out, posts get designs. */
   visual?: VisualKind;
 }
@@ -199,6 +212,7 @@ export interface PlanPost {
   visual?: VisualKind;
   brief?: PromptBrief;
   prompt?: string | null;
+  art?: Art | null;
   /** Which style of the set this post uses. Left out, posts take turns. */
   style?: number | null;
   /** Fields the user changed by hand. Regeneration must never overwrite these. */

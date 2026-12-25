@@ -35,7 +35,7 @@ const hasScript = (p: PlanPost) => Boolean(p.content?.script?.points.every((x) =
 
 /** Changes when the post or the look changes, so "Exported" never describes an old version. */
 export function fingerprint(brand: Brand, p: PlanPost) {
-  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.visual, p.prompt, brand.visual, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.look, brand.photo?.slice(-60), p.photo?.slice(-60), brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
+  const text = JSON.stringify([p.date, p.format, p.hook, p.content, p.visual, p.prompt, p.art, brand.visual, p.video, brand.name, brand.headline, brand.colors, brand.font, brand.look, brand.photo?.slice(-60), p.photo?.slice(-60), brand.headshot?.length ?? 0, brand.headshot?.slice(-60)]);
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return `${h.toString(36)}-${text.length}`;

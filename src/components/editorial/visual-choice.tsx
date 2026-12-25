@@ -6,6 +6,7 @@ import { actions } from "@/lib/store";
 import type { PlanPost, PromptBrief, VisualKind, Workspace } from "@/lib/types";
 import { useAi, useAllowance } from "@/lib/use-ai";
 import { AiNotice, Button } from "../ui";
+import { DrawPost } from "./draw";
 import { CopyButton } from "./kit";
 
 const pill = (on: boolean) => `inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-medium ${on ? "border-black bg-black text-white" : "border-hair bg-white text-black hover:border-black"}`;
@@ -33,6 +34,7 @@ export function VisualChoice({ ws, post }: { ws: Workspace; post: PlanPost }) {
     <section aria-label="What goes with this post">
       <h2 className="mb-3 font-display text-[24px] !font-semibold leading-none tracking-[-0.022em]">With the words</h2>
       <VisualPicker label="What goes with this post" value={value} onChange={(visual) => actions.setPostVisual(ws.id, post.id, { visual })} />
+      {value === "design" && post.format !== "video" && <div className="mt-6"><DrawPost ws={ws} post={post} /></div>}
       {value === "prompt" && <PromptMaker key={post.id} ws={ws} post={post} />}
     </section>
   );
