@@ -35,6 +35,10 @@ The three portraits in `public/headshots/` are AI-generated pictures of people w
 
 Every portrait is drawn by `Portrait` in `src/components/ui.tsx`. To change one, replace the file, or point `headshot` in `src/data/samples/` at another. Set it to `null` for initials. Visitors who have already opened that sample see the change after "Reset sample".
 
+## Profiles
+
+There are no accounts or passwords. Each person who sets up a brand gets a profile in that browser. "Log out" closes it so the next person can start, and can also delete the work. Saved profiles are listed on the start page.
+
 ## Fonts and styles
 
 All 1,971 families on Google Fonts can be used for headings. The list is `src/data/google-fonts.json`, and `src/lib/fonts.ts` loads a family from `fonts.googleapis.com` when someone picks it. Five fonts are bundled and work offline.

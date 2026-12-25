@@ -96,7 +96,7 @@ function Questions({ ws: { id, brand } }: { ws: Workspace }) {
     <form ref={form} noValidate onSubmit={next} className="stage flex min-h-dvh flex-col overflow-hidden">
       <header className="flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-8">
         <Logo />
-        <Link href="/start" className="rounded-full"><Chip tone="line" className="hover:bg-white hover:text-black">Save and exit</Chip></Link>
+        <Link href="/start" onClick={() => actions.logOut(false)} className="rounded-full"><Chip tone="line" className="hover:bg-white hover:text-black">Save and exit</Chip></Link>
       </header>
 
       <main className="relative flex flex-1 flex-col justify-center px-5 py-10 sm:px-10 lg:pl-[8vw]">

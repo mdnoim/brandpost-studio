@@ -7,6 +7,7 @@ import { useAllowance } from "@/lib/use-ai";
 import { useWorkspace } from "@/lib/use-workspace";
 import { Hero, Page } from "./editorial/hero";
 import { Chip } from "./editorial/kit";
+import { LogOut } from "./log-out";
 import { Button, Confirm } from "./ui";
 
 export function SettingsView() {
@@ -18,6 +19,7 @@ export function SettingsView() {
 
   const rows: [string, React.ReactNode, React.ReactNode?][] = [
     ["Profile", <>You’re working as {ws.brand.name}{ws.sample ? ", a fictional sample profile. The portrait that comes with it is made with AI" : ""}.</>, <Button key="s" variant="secondary" onClick={() => router.push("/start")}>Switch profile</Button>],
+    ["Log out", ws.sample ? "Close this sample, so someone else can start." : "Close your profile, so someone else can start with their own.", <LogOut key="l" ws={ws} />],
     [
       "AI requests",
       !ai ? "Checking what’s left today." : !ai.aiOn ? "AI writing isn’t switched on for this copy of the demo. Everything else works." : `${ai.left} of ${ai.limit} left today. Writing pillars, a full plan or reading an inspiration image uses one request.`,
@@ -54,7 +56,7 @@ export function SettingsView() {
         onConfirm={() => {
           if (ws.sample) actions.resetSample(ws.id);
           else {
-            actions.startFresh();
+            actions.startOver(ws.id);
             router.push("/setup");
           }
         }}

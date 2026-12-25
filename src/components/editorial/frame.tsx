@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStudio } from "@/lib/store";
 import { useWorkspace } from "@/lib/use-workspace";
+import { LogOut } from "../log-out";
 import { Portrait } from "../ui";
 import { Chip, Logo } from "./kit";
 
@@ -33,9 +34,12 @@ export function Frame({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         {ws && (
-          <Link href="/start" aria-label={`${ws.brand.name}. Switch profile`} className="flex items-center gap-2.5 justify-self-end rounded-full border border-hair bg-white p-1 text-[15px] font-medium focus-visible:outline-black lg:pr-4 lg:hover:border-black">
-            <Portrait brand={ws.brand} className="size-9" /><span className="max-lg:hidden">{ws.brand.name}</span>
+          <div className="flex items-center gap-2 justify-self-end">
+          <Link href="/start" aria-label={`${ws.brand.name}. Switch profile`} className="flex items-center gap-2.5 rounded-full border border-hair bg-white p-1 text-[15px] font-medium focus-visible:outline-black xl:pr-4 lg:hover:border-black">
+            <Portrait brand={ws.brand} className="size-9" /><span className="max-w-[140px] truncate max-xl:hidden">{ws.brand.name}</span>
           </Link>
+          <LogOut ws={ws} header />
+          </div>
         )}
       </header>
       <main id="main">

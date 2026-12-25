@@ -9,7 +9,10 @@ import type { Brand, Part, Plan, PlanPost, PostContent, Slide, Strategy, Workspa
 
 /** Everything lives in this browser (IndexedDB, so headshots fit). Nothing is sent to a database. */
 const KEY = "brandpost-studio:v1";
-export const OWN_ID = "mine";
+const OWN_ID = "mine";
+/** Everyone who set up a brand in this browser, newest first. */
+export const ownProfiles = (all: Record<string, Workspace>) => Object.values(all).filter((w) => !w.sample).sort((a, b) => b.id.localeCompare(a.id, "en", { numeric: true }));
+const blankProfile = (id: string): Workspace => ({ id, sample: false, setupDone: false, brand: emptyBrand(), strategy: null, plan: null });
 
 interface Saved {
   activeId: string | null;
@@ -103,19 +106,36 @@ export const actions = {
     if (existing) put(existing);
     else if (sample) put(buildSample(sample));
   },
-  openOwn() {
-    if (state.workspaces[OWN_ID]) commit({ activeId: OWN_ID });
-    else actions.startFresh();
+  /** Back to a profile someone set up here earlier. */
+  openOwn(id: string) {
+    const own = state.workspaces[id];
+    if (own) put(own);
   },
-  startFresh() {
-    put({ id: OWN_ID, sample: false, setupDone: false, brand: emptyBrand(), strategy: null, plan: null });
+  /** An empty profile for a new person. Earlier profiles stay as they are. */
+  startNew() {
+    // One that was opened and left without an answer is used again.
+    const unused = ownProfiles(state.workspaces).find((w) => JSON.stringify(w.brand) === JSON.stringify(emptyBrand()));
+    put(blankProfile(unused?.id ?? `${OWN_ID}-${Date.now()}`));
+  },
+  /** Empties one profile so the same person can begin again. */
+  startOver(id: string) {
+    put(blankProfile(id));
   },
   resetSample(id: string) {
     const sample = SAMPLES.find((s) => s.id === id);
     if (sample) put(buildSample(sample));
   },
-  leave() {
-    commit({ activeId: null });
+  /** Closes the open profile. With `forget`, its work is deleted from this browser too. */
+  logOut(forget: boolean) {
+    const id = state.activeId;
+    if (id && forget) actions.remove(id);
+    else commit({ activeId: null });
+    void flush();
+  },
+  /** Deletes a profile, or a sample's changes, from this browser. */
+  remove(id: string) {
+    commit({ activeId: state.activeId === id ? null : state.activeId, workspaces: Object.fromEntries(Object.entries(state.workspaces).filter(([k]) => k !== id)) });
+    void flush();
   },
   setBrand(id: string, change: Partial<Brand>) {
     patch(id, (w) => ({ ...w, brand: { ...w.brand, ...change } }));

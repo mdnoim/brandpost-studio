@@ -103,12 +103,13 @@ export function Dialog({ open, onClose, label, className, children }: { open: bo
   );
 }
 
-export function Confirm({ open, title, body, action, onConfirm, onClose }: { open: boolean; title: string; body: string; action: string; onConfirm: () => void; onClose: () => void }) {
+export function Confirm({ open, title, body, action, children, onConfirm, onClose }: { open: boolean; children?: React.ReactNode; title: string; body: string; action: string; onConfirm: () => void; onClose: () => void }) {
   return (
     <Dialog open={open} onClose={onClose} label={title} className="m-auto w-[min(440px,calc(100vw-32px))] rounded-panel bg-white">
       <div className="p-7">
         <h2 className="text-[28px] leading-none">{title}</h2>
         <p className="mt-3 text-quiet">{body}</p>
+        {children}
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
           <Button onClick={() => { onConfirm(); onClose(); }}>{action}</Button>
