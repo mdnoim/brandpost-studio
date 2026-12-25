@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isHex } from "@/lib/color";
 import { LOOKS, lookNamed, lookOf, stockColors } from "@/lib/looks";
-import { DESIGN_TYPES, cleanLink, linkImage, pinterestSearch, siteName } from "@/lib/links";
+import { DESIGN_TYPES, cleanLink, isProfile, linkImage, pinterestSearch, siteName } from "@/lib/links";
 import { closer, readReference } from "@/lib/reference";
 import { HIGHLIGHTS, PHOTO_SLOTS, SHAPES, TYPE_SIZES, type Brand, type Look } from "@/lib/types";
 import { useAi, useAllowance } from "@/lib/use-ai";
@@ -72,6 +72,7 @@ export function Inspiration({ a11y, brand, big, onChange }: { a11y: A11y; brand:
   async function takeLink() {
     const link = cleanLink(text);
     if (!link) return setNote("That doesn’t look like a link. Open the post, then copy its link.");
+    if (isProfile(link)) return setNote("That’s a link to a whole profile. Open one post on Instagram, then copy its link.");
     setBusy(true);
     setNote("");
     const image = await linkImage(link);

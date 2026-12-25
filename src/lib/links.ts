@@ -23,6 +23,9 @@ export function cleanLink(text: string): string | null {
   return url.href;
 }
 
+/** An Instagram profile only gives its profile photo, so people are asked for one post. */
+export const isProfile = (link: string) => { const { hostname, pathname } = new URL(link); return under(hostname, "instagram.com") && !/\/(?:p|reels?|tv|share)\/[\w-]+/.test(pathname); };
+
 /** What people call the site, for messages. */
 export function siteName(link: string): string {
   const host = new URL(link).hostname.replace(/^(?:www|m|web)\./, "");
